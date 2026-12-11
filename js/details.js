@@ -1,8 +1,9 @@
+import { requireElement } from './dom.js';
 import { buildImageUrl, categoryLabel, formatDate, formatIntensity, formatNumber, formatRange, formatReps, levelLabel, pluralize, MINUTE_FORMS, REPETITION_FORMS, SET_FORMS, } from './format.js';
 const PROJECT_NAME = 'Силовий Атлет';
 // ---------- Чисті функції ----------
 export function buildPageTitle(heading) {
-    return `${heading} – ${PROJECT_NAME}`;
+    return `${heading} \u2013 ${PROJECT_NAME}`; // \u2013 - середнє тире, як у <title> сторінок
 }
 export function describeMissing(rawId) {
     if (rawId === null || rawId === '') {
@@ -10,10 +11,14 @@ export function describeMissing(rawId) {
     }
     return `Вправи з ідентифікатором «${rawId}» немає в каталозі. Перевірте адресу або поверніться до каталогу.`;
 }
+// Параметр id адресного рядка: string | null, перевіряє його lookupItem
+export function readItemId(search) {
+    return new URLSearchParams(search).get('id');
+}
 // ---------- Функції роботи з DOM: усе потрібне отримують через параметри ----------
 function createCell(className, child) {
     const cell = document.createElement('td');
-    if (className) {
+    if (className !== '') {
         cell.className = className;
     }
     cell.append(child);
@@ -38,43 +43,43 @@ export function createProgramRow(level) {
     return row;
 }
 export function renderDetails(container, item, template) {
-    const fragment = template.content.cloneNode(true);
-    const field = (name) => fragment.querySelector(`[data-field="${name}"]`);
-    fragment.querySelector('.details__title').textContent = item.title;
-    const description = fragment.querySelector('.details__description');
+    const fragment = document.importNode(template.content, true);
+    // Поле характеристик за атрибутом data-field з очікуваним типом елемента
+    const field = (name, type) => requireElement(`[data-field="${name}"]`, type, fragment);
+    requireElement('.details__title', HTMLHeadingElement, fragment).textContent = item.title;
+    const description = requireElement('.details__description', HTMLElement, fragment);
     for (const text of item.biomechanics) {
         const paragraph = document.createElement('p');
         paragraph.textContent = text;
         description.append(paragraph);
     }
-    const [avif, webp] = fragment.querySelectorAll('.hero source');
-    avif.srcset = buildImageUrl(item.image, 800, 'avif');
-    webp.srcset = buildImageUrl(item.image, 800, 'webp');
-    const image = fragment.querySelector('.hero img');
+    requireElement('.hero source[type="image/avif"]', HTMLSourceElement, fragment).srcset = buildImageUrl(item.image, 800, 'avif');
+    requireElement('.hero source[type="image/webp"]', HTMLSourceElement, fragment).srcset = buildImageUrl(item.image, 800, 'webp');
+    const image = requireElement('.hero img', HTMLImageElement, fragment);
     image.src = buildImageUrl(item.image, 800);
     image.alt = item.imageAlt;
-    fragment.querySelector('.hero figcaption').textContent = item.imageCaption;
-    field('code').textContent = item.code;
-    field('category').textContent = `${categoryLabel(item.category)} (${item.muscles})`;
-    field('difficulty').textContent = levelLabel(item.difficulty);
-    const reps = field('reps');
+    requireElement('.hero figcaption', HTMLElement, fragment).textContent = item.imageCaption;
+    field('code', HTMLElement).textContent = item.code;
+    field('category', HTMLElement).textContent = `${categoryLabel(item.category)} (${item.muscles})`;
+    field('difficulty', HTMLElement).textContent = levelLabel(item.difficulty);
+    const reps = field('reps', HTMLDataElement);
     reps.value = String(item.reps);
     reps.textContent = `${formatReps(item.reps, item.sets)} за тренування`;
-    const date = field('addedAt');
+    const date = field('addedAt', HTMLTimeElement);
     date.dateTime = item.addedAt;
     date.textContent = formatDate(item.addedAt);
-    const base = field('isBase');
+    const base = field('isBase', HTMLDataElement);
     base.value = String(item.isBase);
     base.textContent = item.isBase ? 'Базова змагальна вправа (входить у триборство)' : 'Допоміжна силова вправа';
-    field('available').textContent = item.available ? 'Доступна в програмі' : 'Тимчасово недоступна';
-    field('equipment').textContent = item.equipment;
-    fragment.querySelector('.data-table__caption').textContent = `Параметри виконання вправи «${item.title}» за рівнями підготовки атлета`;
-    fragment.querySelector('.data-table tbody').append(...item.programLevels.map(createProgramRow));
+    field('available', HTMLElement).textContent = item.available ? 'Доступна в програмі' : 'Тимчасово недоступна';
+    field('equipment', HTMLElement).textContent = item.equipment;
+    requireElement('.data-table__caption', HTMLTableCaptionElement, fragment).textContent = `Параметри виконання вправи «${item.title}» за рівнями підготовки атлета`;
+    requireElement('.data-table tbody', HTMLTableSectionElement, fragment).append(...item.programLevels.map(createProgramRow));
     container.replaceChildren(fragment);
 }
 export function renderNotFound(container, template, rawId) {
-    const fragment = template.content.cloneNode(true);
-    fragment.querySelector('.details__message').textContent = describeMissing(rawId);
+    const fragment = document.importNode(template.content, true);
+    requireElement('.details__message', HTMLParagraphElement, fragment).textContent = describeMissing(rawId);
     container.replaceChildren(fragment);
 }
 // Останній пункт хлібних крихт - назва вправи; пункт категорії видно лише для знайденої вправи
@@ -85,7 +90,32 @@ export function renderBreadcrumbs(current, category, item) {
         return;
     }
     current.textContent = item.title;
-    category.querySelector('a').textContent = categoryLabel(item.category);
+    requireElement('a', HTMLAnchorElement, category).textContent = categoryLabel(item.category);
     category.hidden = false;
+}
+// Рендер за результатом lookupItem. switch за полем status звужує тип:
+// поле item доступне лише в гілці 'found', у гілці 'not-found' компілятор його не дасть
+export function renderDetailsPage(result, page) {
+    switch (result.status) {
+        case 'found': {
+            const { item } = result;
+            renderBreadcrumbs(page.crumbCurrent, page.crumbCategory, item);
+            renderDetails(page.container, item, page.detailsTemplate);
+            document.title = buildPageTitle(item.title);
+            page.feedbackId.value = String(item.id);
+            break;
+        }
+        case 'not-found':
+            renderBreadcrumbs(page.crumbCurrent, page.crumbCategory, null);
+            renderNotFound(page.container, page.notFoundTemplate, result.id);
+            document.title = buildPageTitle('Позицію не знайдено');
+            page.feedback.hidden = true;
+            page.backBottom.hidden = true; // у повідомленні вже є посилання на каталог
+            break;
+        default: {
+            const unreachable = result;
+            throw new Error(`Невідомий результат пошуку ${String(unreachable)}`);
+        }
+    }
 }
 //# sourceMappingURL=details.js.map
