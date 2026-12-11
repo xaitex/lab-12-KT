@@ -101,4 +101,8 @@ export const FEEDBACK_RULES = {
     trainingAt: [validateFutureDateTime, validateWorkingHours],
     comment: [minTrimmedLength(10)],
 };
+// Об'єкти правил перетворюються на Map один раз під час завантаження модуля
+export const EXERCISE_RULE_MAP = new Map(Object.entries(EXERCISE_RULES));
+export const EXERCISE_DEPENDENTS_MAP = new Map(Object.entries(EXERCISE_DEPENDENTS));
+export const FEEDBACK_RULE_MAP = new Map(Object.entries(FEEDBACK_RULES));
 //# sourceMappingURL=validators.js.map

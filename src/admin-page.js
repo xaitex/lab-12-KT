@@ -3,9 +3,9 @@
 import { exercises } from './data.js';
 import { requireElement } from './dom.js';
 import { toLocalIsoDate } from './format.js';
-import { EXERCISE_DEPENDENTS, EXERCISE_RULES } from './validators.js';
+import { EXERCISE_DEPENDENTS_MAP, EXERCISE_RULE_MAP } from './validators.js';
 import { createFormValidation } from './form-validation.js';
-import { formDataToItem } from './form-data.js';
+import { describeParseError, formDataToItem } from './form-data.js';
 import { renderPreview } from './preview.js';
 
 const form = requireElement('#exercise-form', HTMLFormElement);
@@ -25,7 +25,7 @@ const getContext = () => ({
 });
 
 const validation = createFormValidation({
-  form, rules: EXERCISE_RULES, getContext, summary, dependents: EXERCISE_DEPENDENTS,
+  form, rules: EXERCISE_RULE_MAP, getContext, summary, dependents: EXERCISE_DEPENDENTS_MAP,
 });
 
 // Без JavaScript атрибута novalidate немає і форму перевіряє браузер
@@ -40,8 +40,12 @@ form.addEventListener('submit', (event) => {
     return;
   }
   // Масив exercises не змінюється: нова вправа лише показується
-  const item = formDataToItem(new FormData(form), nextId);
-  renderPreview(preview, item, template);
+  const result = formDataToItem(new FormData(form));
+  if (!result.ok) {
+    validation.showError(result.field, describeParseError(result.field));
+    return;
+  }
+  renderPreview(preview, nextId, result.item, template);
   form.reset();
   preview.querySelector('#preview-title').focus();
 });

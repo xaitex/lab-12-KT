@@ -18,3 +18,10 @@ export interface FeedbackContext {
 
 // Правило отримує значення поля й контекст, повертає текст помилки або ''
 export type Validator<Context = ValidationContext> = (value: string, context: Context) => string;
+
+// Правила за атрибутом name поля. Map, а не об'єкт: field.name - довільний рядок,
+// і get чесно повертає undefined для поля без правил (RULES[field.name] не компілюється, TS7053)
+export type RuleMap<Context> = ReadonlyMap<string, readonly Validator<Context>[]>;
+
+// Які поля перевірити повторно після зміни поля-ключа
+export type DependentsMap = ReadonlyMap<string, readonly string[]>;

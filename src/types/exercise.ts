@@ -44,3 +44,8 @@ export interface Exercise {
 
 // Нова вправа ще не має ідентифікатора: його призначить сервер (ЛР15)
 export type NewExercise = Omit<Exercise, 'id'>;
+
+// Дані форми адміністратора: поля моделі, які вводить користувач (решту полів картки
+// форма не має). Зображення - ім'я вибраного файлу або null
+export type ExerciseDraft = Pick<NewExercise, 'title' | 'code' | 'category' | 'difficulty' | 'sets' | 'reps' | 'addedAt' | 'description' | 'isBase'>
+  & { image: string | null };

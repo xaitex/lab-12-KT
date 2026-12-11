@@ -6,7 +6,7 @@ import { formatNumber, pluralize } from './format.js';
 import type { PluralForms } from './format.js';
 import type { Exercise, NewExercise } from './types/exercise.js';
 import type { Feedback } from './types/feedback.js';
-import type { FeedbackContext, ValidationContext, Validator } from './types/validation.js';
+import type { DependentsMap, FeedbackContext, RuleMap, ValidationContext, Validator } from './types/validation.js';
 
 const SYMBOL_FORMS: PluralForms = { one: 'символ', few: 'символи', many: 'символів', other: 'символу' };
 
@@ -128,3 +128,8 @@ export const FEEDBACK_RULES = {
   trainingAt: [validateFutureDateTime, validateWorkingHours],
   comment: [minTrimmedLength(10)],
 } satisfies Partial<Record<keyof Feedback, readonly Validator<FeedbackContext>[]>>;
+
+// Об'єкти правил перетворюються на Map один раз під час завантаження модуля
+export const EXERCISE_RULE_MAP: RuleMap<ValidationContext> = new Map(Object.entries(EXERCISE_RULES));
+export const EXERCISE_DEPENDENTS_MAP: DependentsMap = new Map(Object.entries(EXERCISE_DEPENDENTS));
+export const FEEDBACK_RULE_MAP: RuleMap<FeedbackContext> = new Map(Object.entries(FEEDBACK_RULES));

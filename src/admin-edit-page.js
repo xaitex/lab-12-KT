@@ -5,9 +5,9 @@ import { requireElement } from './dom.js';
 import { toLocalIsoDate } from './format.js';
 import { lookupItem } from './collection.js';
 import { buildPageTitle } from './details.js';
-import { EXERCISE_DEPENDENTS, EXERCISE_RULES } from './validators.js';
+import { EXERCISE_DEPENDENTS_MAP, EXERCISE_RULE_MAP } from './validators.js';
 import { createFormValidation } from './form-validation.js';
-import { fillForm, formDataToItem } from './form-data.js';
+import { describeParseError, fillForm, formDataToItem } from './form-data.js';
 import { renderPreview } from './preview.js';
 
 const form = requireElement('#exercise-edit-form', HTMLFormElement);
@@ -52,7 +52,7 @@ if (result.status === 'not-found') {
   });
 
   const validation = createFormValidation({
-    form, rules: EXERCISE_RULES, getContext, summary, dependents: EXERCISE_DEPENDENTS,
+    form, rules: EXERCISE_RULE_MAP, getContext, summary, dependents: EXERCISE_DEPENDENTS_MAP,
   });
 
   form.noValidate = true;
@@ -65,7 +65,12 @@ if (result.status === 'not-found') {
     if (!validation.validateAll()) {
       return;
     }
-    renderPreview(preview, formDataToItem(new FormData(form), item.id), template);
+    const parsed = formDataToItem(new FormData(form));
+    if (!parsed.ok) {
+      validation.showError(parsed.field, describeParseError(parsed.field));
+      return;
+    }
+    renderPreview(preview, item.id, parsed.item, template);
     preview.querySelector('#preview-title').focus();
   });
   // Скидання повернуло б поля до атрибутів value, тобто до порожньої форми:

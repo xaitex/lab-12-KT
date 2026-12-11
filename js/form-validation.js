@@ -1,6 +1,12 @@
 // Перевірка полів форми: Constraint Validation API + власні правила, показ помилок
 // біля полів і зведення перед формою.
+import { requireElement } from './dom.js';
+import { getField, getFields, isFormField, isRadio } from './form-fields.js';
 import { getNativeMessage } from './messages.js';
+// Правила поля за атрибутом name; для поля без власних правил - порожній масив
+export function getRules(rules, name) {
+    return rules.get(name) ?? [];
+}
 // Перевіряє одне поле і повертає текст помилки або ''. Спершу вбудований стан validity,
 // потім власні правила по черзі до першої помилки
 export function validateField(field, rules, context) {
@@ -11,7 +17,7 @@ export function validateField(field, rules, context) {
     if (nativeMessage !== '') {
         return nativeMessage;
     }
-    for (const rule of rules[field.name] ?? []) {
+    for (const rule of rules) {
         const message = rule(field.value, context);
         if (message !== '') {
             // стан поля узгоджений з правилом: form.checkValidity() і validity.valid його враховують
@@ -23,15 +29,28 @@ export function validateField(field, rules, context) {
 }
 // Елемент помилки знаходиться за aria-describedby поля (для перемикача - його групи <fieldset>)
 function describedOwner(field) {
-    return field.type === 'radio' ? field.closest('fieldset') : field;
+    return isRadio(field) ? field.closest('fieldset') : field;
 }
 function getErrorElement(field) {
-    const ids = describedOwner(field).getAttribute('aria-describedby')?.split(/\s+/) ?? [];
-    return ids.map((id) => field.ownerDocument.getElementById(id)).find((element) => element?.classList.contains('form__error')) ?? null;
+    const ids = describedOwner(field)?.getAttribute('aria-describedby')?.split(/\s+/) ?? [];
+    for (const id of ids) {
+        const element = field.ownerDocument.getElementById(id);
+        if (element?.classList.contains('form__error') === true) {
+            return element;
+        }
+    }
+    return null;
 }
-// Усі перемикачі групи отримують однаковий стан aria-invalid
+// Усі перемикачі групи отримують однаковий стан aria-invalid.
+// namedItem повертає RadioNodeList | Element | null, тож результат звужується
 function groupOf(field) {
-    return field.type === 'radio' ? [...field.form.elements[field.name]] : [field];
+    if (isRadio(field) && field.form !== null) {
+        const group = field.form.elements.namedItem(field.name);
+        if (group instanceof RadioNodeList) {
+            return Array.from(group).filter((node) => node instanceof HTMLInputElement);
+        }
+    }
+    return [field];
 }
 // Поля без власних правил і без елемента помилки (прапорець isBase, повзунок RPE)
 // завжди коректні, тож елемент помилки для них не потрібен
@@ -56,26 +75,27 @@ export function clearFieldError(field) {
 export function isErrorShown(field) {
     return field.getAttribute('aria-invalid') === 'true';
 }
-// Назва поля для зведення: текст <label> або <legend> групи без позначки «(обов'язкове)»
+// Назва поля для зведення: текст <label> або <legend> групи без позначки «(обов'язкове)».
+// labels у полі введення може бути null, а [0] має тип HTMLLabelElement | undefined
 export function getFieldLabel(field) {
-    const source = field.type === 'radio' ? field.closest('fieldset').querySelector('legend') : field.labels[0];
-    return source.textContent.replace(/\s*\(обов'язкове\)\s*$/, '').trim();
+    const source = isRadio(field) ? field.closest('fieldset')?.querySelector('legend') : field.labels?.[0];
+    return (source?.textContent ?? field.name).replace(/\s*\(обов'язкове\)\s*$/, '').trim();
 }
 // Поля, які перевіряються: willValidate відкидає кнопки, приховані й вимкнені поля;
 // з групи перемикачів береться один елемент
 export function getValidatableFields(form) {
     const seen = new Set();
-    return [...form.elements].filter((element) => {
-        if (!element.willValidate || element.name === '' || seen.has(element.name)) {
+    return getFields(form).filter((field) => {
+        if (!field.willValidate || field.name === '' || seen.has(field.name)) {
             return false;
         }
-        seen.add(element.name);
+        seen.add(field.name);
         return true;
     });
 }
 // Перевіряє й показує стан одного поля, повертає текст помилки
 export function checkField(field, rules, context) {
-    const message = validateField(field, rules, context);
+    const message = validateField(field, getRules(rules, field.name), context);
     if (message === '') {
         clearFieldError(field);
     }
@@ -84,7 +104,7 @@ export function checkField(field, rules, context) {
     }
     return message;
 }
-// Повна перевірка під час надсилання: масив { field, message } для полів з помилками
+// Повна перевірка під час надсилання: поля з помилками
 export function validateForm(form, rules, context) {
     return getValidatableFields(form)
         .map((field) => ({ field, message: checkField(field, rules, context) }))
@@ -100,8 +120,8 @@ export function renderErrorSummary(summary, errors) {
         item.append(link);
         return item;
     });
-    summary.querySelector('.error-summary__title').textContent = `У формі є помилки: ${errors.length}`;
-    summary.querySelector('.error-summary__list').replaceChildren(...items);
+    requireElement('.error-summary__title', HTMLHeadingElement, summary).textContent = `У формі є помилки: ${errors.length}`;
+    requireElement('.error-summary__list', HTMLUListElement, summary).replaceChildren(...items);
     summary.hidden = errors.length === 0;
 }
 export function clearForm(form, summary) {
@@ -115,18 +135,18 @@ export function clearForm(form, summary) {
 // Для перемикачів, прапорців, списків і файлів немає «закінчив вводити»: їх перевіряє change
 const CHOICE_TYPES = new Set(['radio', 'checkbox', 'select-one', 'select-multiple', 'file', 'range']);
 const isChoice = (field) => CHOICE_TYPES.has(field.type);
-// Обробники для подій форми. Реєструє їх точка входу на самій формі (делегування),
-// поле визначається через event.target. getContext викликається під час кожної перевірки,
-// тож правила отримують актуальні значення інших полів і поточну дату.
-// dependents: { 'sets': ['reps'] } - які поля перевірити повторно після зміни поля-ключа
-export function createFormValidation({ form, rules, getContext, summary, dependents = {} }) {
+// Обробники для подій форми. Реєструє їх точка входу на самій формі (делегування).
+// Поле визначається через event.target, звужений до FormField цієї форми.
+// getContext викликається під час кожної перевірки, тож правила отримують актуальні значення
+// інших полів і поточну дату
+export function createFormValidation({ form, rules, getContext, summary, dependents = new Map() }) {
     const check = (field) => checkField(field, rules, getContext());
-    const isOwnField = (target) => target.form === form && target.name !== '' && target.willValidate;
+    const ownField = (target) => (target instanceof Element && isFormField(target) && target.form === form && target.name !== '' && target.willValidate ? target : null);
     // Залежне поле перевіряється повторно, лише якщо на ньому вже показано помилку
     const recheckDependents = (field) => {
-        for (const name of dependents[field.name] ?? []) {
-            const dependent = form.elements[name];
-            if (isErrorShown(dependent)) {
+        for (const name of dependents.get(field.name) ?? []) {
+            const dependent = getField(form, name);
+            if (dependent !== null && isErrorShown(dependent)) {
                 check(dependent);
             }
         }
@@ -134,8 +154,8 @@ export function createFormValidation({ form, rules, getContext, summary, depende
     return {
         // Під час введення помилка не з'являється, але вже показана зникає одразу після виправлення
         onInput(event) {
-            const field = event.target;
-            if (!isOwnField(field) || isChoice(field)) {
+            const field = ownField(event.target);
+            if (field === null || isChoice(field)) {
                 return;
             }
             if (isErrorShown(field)) {
@@ -144,8 +164,8 @@ export function createFormValidation({ form, rules, getContext, summary, depende
             recheckDependents(field);
         },
         onChange(event) {
-            const field = event.target;
-            if (!isOwnField(field) || !isChoice(field)) {
+            const field = ownField(event.target);
+            if (field === null || !isChoice(field)) {
                 return;
             }
             check(field);
@@ -153,8 +173,8 @@ export function createFormValidation({ form, rules, getContext, summary, depende
         },
         // focusout, а не blur: blur не спливає до форми
         onFocusOut(event) {
-            const field = event.target;
-            if (!isOwnField(field) || isChoice(field)) {
+            const field = ownField(event.target);
+            if (field === null || isChoice(field)) {
                 return;
             }
             check(field);
@@ -173,14 +193,28 @@ export function createFormValidation({ form, rules, getContext, summary, depende
         },
         // Посилання зведення переводить фокус на поле, а не лише прокручує сторінку до нього
         onSummaryClick(event) {
+            if (!(event.target instanceof Element)) {
+                return;
+            }
             const link = event.target.closest('a[href^="#"]');
-            if (link === null) {
+            if (!(link instanceof HTMLAnchorElement)) {
                 return;
             }
             event.preventDefault();
             const target = form.ownerDocument.getElementById(link.hash.slice(1));
-            target.scrollIntoView({ block: 'center' });
-            target.focus({ preventScroll: true });
+            target?.scrollIntoView({ block: 'center' });
+            target?.focus({ preventScroll: true });
+        },
+        // Помилка, знайдена не правилами, а під час перетворення даних (ParseResult з ok: false):
+        // повідомлення біля поля і зведення з одним пунктом
+        showError(name, message) {
+            const field = getField(form, name);
+            if (field === null) {
+                return;
+            }
+            showFieldError(field, message);
+            renderErrorSummary(summary, [{ field, message }]);
+            summary.focus();
         },
     };
 }
