@@ -1,7 +1,7 @@
 {
   "name": "strength-athlete-catalog",
   "version": "1.0.0",
-  "description": "Каталог силових вправ «Силовий Атлет» (КТ, ЛР11)",
+  "description": "Каталог силових вправ «Силовий Атлет» (КТ, ЛР12)",
   "private": true,
   "type": "module",
   "scripts": {
