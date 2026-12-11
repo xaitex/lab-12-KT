@@ -3,12 +3,16 @@
 import { exercises } from './data.js';
 import { requireElement } from './dom.js';
 import { toLocalIsoDate } from './format.js';
+import { readText } from './form-values.js';
 import { lookupItem } from './collection.js';
-import { buildPageTitle } from './details.js';
+import { buildPageTitle, readItemId } from './details.js';
 import { EXERCISE_DEPENDENTS_MAP, EXERCISE_RULE_MAP } from './validators.js';
 import { createFormValidation } from './form-validation.js';
 import { describeParseError, fillForm, formDataToItem } from './form-data.js';
 import { renderPreview } from './preview.js';
+import { isDifficultyRadio, readSelectedLevel, updateDescriptionRequirement } from './description-requirement.js';
+import type { Exercise } from './types/exercise.js';
+import type { ValidationContext } from './types/validation.js';
 
 const form = requireElement('#exercise-edit-form', HTMLFormElement);
 const summary = requireElement('#exercise-edit-form-errors', HTMLDivElement);
@@ -19,13 +23,12 @@ const notFound = requireElement('#edit-not-found', HTMLDivElement);
 const notFoundText = requireElement('#edit-not-found-text', HTMLParagraphElement);
 const backLink = requireElement('#edit-back', HTMLParagraphElement);
 const preview = requireElement('#preview', HTMLElement);
+const previewTitle = requireElement('#preview-title', HTMLHeadingElement, preview);
 const template = requireElement('#card-template', HTMLTemplateElement);
+const description = requireElement('#edit-description', HTMLTextAreaElement, form);
+const descriptionHint = requireElement('#edit-description-hint', HTMLParagraphElement, form);
 
-// Значення з адреси перевіряє lookupItem: лише рядок із цифр
-const rawId = new URLSearchParams(window.location.search).get('id');
-const result = lookupItem(exercises, rawId);
-
-if (result.status === 'not-found') {
+function showNotFound(rawId: string | null): void {
   form.hidden = true;
   intro.hidden = true;
   backLink.hidden = true;   // у повідомленні вже є посилання на адміністрування
@@ -36,20 +39,30 @@ if (result.status === 'not-found') {
   heading.textContent = 'Вправу не знайдено';
   crumb.textContent = 'Вправу не знайдено';
   document.title = buildPageTitle('Вправу не знайдено');
-} else {
-  const { item } = result;
+}
+
+// Заповнення форми даними вправи й узгодження обов'язковості опису з її рівнем
+function fillWithItem(item: Exercise): void {
+  fillForm(form, item);
+  updateDescriptionRequirement(readSelectedLevel(form), description, descriptionHint);
+}
+
+function startEditing(item: Exercise): void {
   heading.textContent = `Редагування: ${item.title}`;
   crumb.textContent = `Редагування: ${item.title}`;
   document.title = buildPageTitle(`Редагування: ${item.title}`);
-  fillForm(form, item);
+  fillWithItem(item);
 
   // currentId: правило унікальності не вважає дублікатом саму вправу, що редагується
-  const getContext = () => ({
-    items: exercises,
-    currentId: item.id,
-    today: toLocalIsoDate(new Date()),
-    values: { sets: form.elements.sets.value, difficulty: form.elements.difficulty.value },
-  });
+  const getContext = (): ValidationContext => {
+    const data = new FormData(form);
+    return {
+      items: exercises,
+      currentId: item.id,
+      today: toLocalIsoDate(new Date()),
+      values: { sets: readText(data, 'sets'), difficulty: readText(data, 'difficulty') },
+    };
+  };
 
   const validation = createFormValidation({
     form, rules: EXERCISE_RULE_MAP, getContext, summary, dependents: EXERCISE_DEPENDENTS_MAP,
@@ -58,6 +71,11 @@ if (result.status === 'not-found') {
   form.noValidate = true;
 
   form.addEventListener('input', validation.onInput);
+  form.addEventListener('change', (event) => {
+    if (isDifficultyRadio(event.target)) {
+      updateDescriptionRequirement(readSelectedLevel(form), description, descriptionHint);
+    }
+  });
   form.addEventListener('change', validation.onChange);
   form.addEventListener('focusout', validation.onFocusOut);
   form.addEventListener('submit', (event) => {
@@ -71,14 +89,30 @@ if (result.status === 'not-found') {
       return;
     }
     renderPreview(preview, item.id, parsed.item, template);
-    preview.querySelector('#preview-title').focus();
+    previewTitle.focus();
   });
   // Скидання повернуло б поля до атрибутів value, тобто до порожньої форми:
   // замість цього форма заповнюється даними вправи повторно
   form.addEventListener('reset', (event) => {
     event.preventDefault();
-    fillForm(form, item);
+    fillWithItem(item);
     validation.reset();
   });
   summary.addEventListener('click', validation.onSummaryClick);
+}
+
+// Параметр id читається як string | null і перевіряється в lookupItem
+const rawId = readItemId(window.location.search);
+const result = lookupItem(exercises, rawId);
+switch (result.status) {
+  case 'found':
+    startEditing(result.item);
+    break;
+  case 'not-found':
+    showNotFound(result.id);
+    break;
+  default: {
+    const unreachable: never = result;
+    throw new Error(`Невідомий результат пошуку ${String(unreachable)}`);
+  }
 }

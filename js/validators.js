@@ -44,22 +44,30 @@ export function validateCodeUnique(value, context) {
     const duplicate = findDuplicate(value, context, 'code');
     return duplicate === undefined ? '' : `Код ${value.trim()} уже має вправа «${duplicate.title}»`;
 }
-// ---------- Дата (context.today у форматі РРРР-ММ-ДД, context.now - РРРР-ММ-ДДTГГ:ХХ) ----------
+// ---------- Дата (context.today у форматі РРРР-ММ-ДД, context.time - ГГ:ХХ) ----------
 // Рядки в цих форматах порівнюються як рядки: абетковий порядок збігається з хронологічним
 export function validateNotInFuture(value, context) {
     return value !== '' && value > context.today ? 'Дата затвердження не може бути в майбутньому' : '';
 }
-export function validateFutureDateTime(value, context) {
-    return value !== '' && value <= context.now ? 'Оберіть дату й час у майбутньому' : '';
+// Дата тренування: сьогодні або пізніше (рядки РРРР-ММ-ДД порівнюються як дати)
+export function validateNotPastDate(value, context) {
+    return value !== '' && value < context.today ? 'Оберіть сьогоднішню або майбутню дату' : '';
 }
 export const WORK_HOURS = { from: '08:00', to: '21:00' };
-// Тренування починається не раніше відкриття залу і раніше закриття
+// Час із поля type="time" (ГГ:ХХ): не раніше відкриття залу і раніше закриття.
+// Рядки однакової довжини з нулями попереду порівнюються як час
 export function validateWorkingHours(value) {
-    const time = value.split('T')[1] ?? '';
-    if (value === '' || (time >= WORK_HOURS.from && time < WORK_HOURS.to)) {
+    if (value === '' || (value >= WORK_HOURS.from && value < WORK_HOURS.to)) {
         return '';
     }
     return `Зал працює з ${WORK_HOURS.from} до ${WORK_HOURS.to}: оберіть початок тренування в цей час`;
+}
+// Для сьогоднішньої дати час початку ще не має минути
+export function validateTimeNotPassed(value, context) {
+    if (value === '' || context.values.trainingDate !== context.today || value > context.time) {
+        return '';
+    }
+    return `Сьогодні цей час уже минув (зараз ${context.time}): оберіть пізніший час або іншу дату`;
 }
 // ---------- Залежності між полями (context.values - значення інших полів форми) ----------
 // Обсяг повторень = підходи × повторення, тому він має ділитися на кількість підходів
@@ -98,11 +106,14 @@ export const EXERCISE_DEPENDENTS = {
 };
 export const FEEDBACK_RULES = {
     name: [minTrimmedLength(2)],
-    trainingAt: [validateFutureDateTime, validateWorkingHours],
+    trainingDate: [validateNotPastDate],
+    trainingTime: [validateWorkingHours, validateTimeNotPassed],
     comment: [minTrimmedLength(10)],
 };
 // Об'єкти правил перетворюються на Map один раз під час завантаження модуля
 export const EXERCISE_RULE_MAP = new Map(Object.entries(EXERCISE_RULES));
 export const EXERCISE_DEPENDENTS_MAP = new Map(Object.entries(EXERCISE_DEPENDENTS));
 export const FEEDBACK_RULE_MAP = new Map(Object.entries(FEEDBACK_RULES));
+// Після зміни дати повторно перевіряється час: сьогоднішній час міг уже минути
+export const FEEDBACK_DEPENDENTS_MAP = new Map([['trainingDate', ['trainingTime']]]);
 //# sourceMappingURL=validators.js.map

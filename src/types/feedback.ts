@@ -4,7 +4,8 @@ export interface Feedback {
   name: string;
   email: string;
   phone: string | null;   // необов'язкове поле
-  trainingAt: string;     // РРРР-ММ-ДДTГГ:ХХ
+  trainingDate: string;   // РРРР-ММ-ДД, поле type="date"
+  trainingTime: string;   // ГГ:ХХ, поле type="time"
   rating: number;         // 1-5
   rpe: number;            // 1-10
   comment: string | null; // необов'язкове поле

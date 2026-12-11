@@ -1,3 +1,4 @@
+import type { Feedback } from './feedback.js';
 // Контекст і тип власних правил валідації (ЛР10)
 import type { Exercise, NewExercise } from './exercise.js';
 
@@ -13,7 +14,9 @@ export interface ValidationContext {
 
 // Контекст правил форми відгуку: лише поточний час
 export interface FeedbackContext {
-  now: string;                // РРРР-ММ-ДДTГГ:ХХ
+  today: string;              // РРРР-ММ-ДД
+  time: string;               // ГГ:ХХ, поточний час
+  values: Readonly<Pick<Record<keyof Feedback, string>, 'trainingDate'>>;
 }
 
 // Правило отримує значення поля й контекст, повертає текст помилки або ''

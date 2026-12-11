@@ -1,11 +1,11 @@
-# Силовий Атлет — каталог силових вправ
+# Силовий Атлет - каталог силових вправ
 
 Навчальний проєкт з дисципліни «Клієнтські технології вебпрограмування» (СумДУ, група ІН-42).
 Варіант 8 «Тренування та вправи». Лабораторна робота № 12 «Типізація роботи з DOM і подіями: завершення переведення проєкту на TypeScript».
 
 ## Збирання
 
-Вихідний код - у каталозі `src/` (`.ts` і ще не переведені `.js`), сторінки підключають скомпільований `js/`.
+Вихідний код - у каталозі `src/` (лише `.ts`), сторінки підключають скомпільований `js/`.
 Файли в `js/` не редагуються вручну: їх створює компілятор TypeScript.
 
 ```
@@ -18,8 +18,11 @@ npm run typecheck    # лише перевірка типів
 Каталог `js/` зберігається в репозиторії, бо GitHub Pages публікує сайт без кроку збирання.
 Перед кожним комітом виконується `npm run build`, щоб `js/` відповідав `src/`.
 
-Переведено на TypeScript (ЛР11): `types/`, `data`, `format`, `collection`, `debounce`, `validators`.
-Модулі з DOM і точки входу лишаються на JavaScript до ЛР12.
+Переведення на TypeScript завершено: у ЛР11 - `types/`, `data`, `format`, `collection`, `debounce`, `validators`;
+у ЛР12 - модулі роботи з DOM і подіями (`guards`, `form-values`, `dom`, `card`, `catalog`, `stats`, `highlight`,
+`actions`, `filters`, `details`, `form-fields`, `messages`, `form-validation`, `form-data`, `preview`,
+`description-requirement`) і точки входу (`main`, `details-page`, `admin-page`, `admin-edit-page`, `feedback`).
+`tsconfig.json` без `allowJs`/`checkJs`, з `noEmitOnError`: за помилки типу файли в `js/` не створюються.
 
 ## Сторінки
 
@@ -56,7 +59,8 @@ npm run typecheck    # лише перевірка типів
 | `name` | Ім'я | string | `input type="text"` | `required`, `minlength="2"`, `maxlength="60"`, `autocomplete="name"` |
 | `email` | Електронна пошта | string | `input type="email"` | `required`, `autocomplete="email"` |
 | `phone` | Телефон | string | `input type="tel"` | необов'язкове, `pattern="\+380[0-9]{9}"`, `autocomplete="tel"` |
-| `trainingAt` | Дата й час тренування | datetime | `input type="datetime-local"` | `required`, `min`/`max`, `step="1800"` (кожні 30 хв) |
+| `trainingDate` | Дата тренування | date | `input type="date"` | `required`, `min`/`max` |
+| `trainingTime` | Час початку | time | `input type="time"` | `required`, `step="1800"` (кожні 30 хв), робочі години 08:00-21:00 |
 | `rating` | Оцінка вправи | integer 1–5 | `input type="radio"` | `required` (група) |
 | `rpe` | Відчуте навантаження (RPE) | integer 1–10 | `input type="range"` | `min="1"`, `max="10"`, `step="1"` |
 | `comment` | Коментар | string | `textarea` | `minlength="10"`, `maxlength="500"` |

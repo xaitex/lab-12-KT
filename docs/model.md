@@ -80,7 +80,7 @@
 | `reps` | `required`, `min="1"`, `max="100"`, `step="1"` | ділиться на `sets` без остачі | `values.sets` |
 | `addedAt` | `required`, `min="2024-01-01"`, `max="2027-12-31"` | не в майбутньому | `today` (РРРР-ММ-ДД, передає точка входу) |
 | `image` | `accept` | - | - |
-| `description` | `minlength="20"`, `maxlength="1000"` | якщо заповнено, щонайменше 20 символів після нормалізації; для рівня `advanced` обов'язковий і довший за 50 символів | `values.difficulty` |
+| `description` | `minlength="20"`, `maxlength="1000"` | якщо заповнено, щонайменше 20 символів після нормалізації; для рівня `advanced` обов'язковий і довший за 50 символів (ЛР12: зміна рівня за подією `change` вмикає властивість `required` текстової області й змінює підказку) | `values.difficulty` |
 | `isBase` | - | - | - |
 
 Залежні поля: зміна `sets` повторно перевіряє `reps`, зміна `difficulty` - `description`, якщо на залежному полі вже показано помилку.
@@ -94,7 +94,8 @@
 | `name` | `string` | `required`, `minlength="2"`, `maxlength="60"` | щонайменше 2 символи після нормалізації | - |
 | `email` | `string` | `required`, `type="email"`, `maxlength="100"` | - (повідомлення для `valueMissing` і `typeMismatch`) | - |
 | `phone` | `string \| null` | `pattern="\+380[0-9]{9}"`, `maxlength="13"`, `data-pattern-message` | - (необов'язкове: порожнє поле не перевіряється) | - |
-| `trainingAt` | `string` (РРРР-ММ-ДДTГГ:ХХ) | `required`, `min`, `max`, `step="1800"` | у майбутньому; початок у робочі години з 08:00 до 21:00 | `now` (РРРР-ММ-ДДTГГ:ХХ) |
+| `trainingDate` | `string` (РРРР-ММ-ДД), `type="date"` | `required`, `min`, `max` | не раніше сьогодні | `today` (РРРР-ММ-ДД) |
+| `trainingTime` | `string` (ГГ:ХХ), `type="time"` (ЛР12, варіант 8) | `required`, `step="1800"` | у робочі години з 08:00 до 21:00; для сьогоднішньої дати - ще не минув | `time` (ГГ:ХХ), `values.trainingDate`; після зміни дати час перевіряється повторно |
 | `rating` | `number` | `required` у групі перемикачів, `data-required-message` | - | - |
 | `rpe` | `number` | `min="1"`, `max="10"`, `step="1"` | - | - |
 | `comment` | `string \| null` | `minlength="10"`, `maxlength="500"` | якщо заповнено, щонайменше 10 символів після нормалізації | - |

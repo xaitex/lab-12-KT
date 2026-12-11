@@ -178,13 +178,23 @@
 
           <div class="form__field">
             <p class="form__row">
-              <label class="form__label" for="fb-training-at">Дата й час тренування (обов'язкове)</label>
-              <input class="form__control" type="datetime-local" id="fb-training-at" name="trainingAt" required
-                     min="2026-12-07T08:00" max="2027-06-30T20:00" step="1800"
-                     aria-describedby="fb-training-at-hint fb-training-at-error">
+              <label class="form__label" for="fb-training-date">Дата тренування (обов'язкове)</label>
+              <input class="form__control" type="date" id="fb-training-date" name="trainingDate" required
+                     min="2026-12-07" max="2027-06-30"
+                     aria-describedby="fb-training-date-hint fb-training-date-error">
             </p>
-            <p class="form__hint" id="fb-training-at-hint">З 07.12.2026 до 30.06.2027, лише в майбутньому. Зал працює з 08:00 до 21:00, початок кожні 30 хвилин (наприклад, 18:00 або 18:30).</p>
-            <p class="form__error" id="fb-training-at-error"></p>
+            <p class="form__hint" id="fb-training-date-hint">З 07.12.2026 до 30.06.2027, не раніше сьогодні.</p>
+            <p class="form__error" id="fb-training-date-error"></p>
+          </div>
+
+          <div class="form__field">
+            <p class="form__row">
+              <label class="form__label" for="fb-training-time">Час початку (обов'язкове)</label>
+              <input class="form__control" type="time" id="fb-training-time" name="trainingTime" required step="1800"
+                     aria-describedby="fb-training-time-hint fb-training-time-error">
+            </p>
+            <p class="form__hint" id="fb-training-time-hint">Зал працює з 08:00 до 21:00, початок кожні 30 хвилин (наприклад, 18:00 або 18:30). Для сьогоднішньої дати - час, що ще не минув.</p>
+            <p class="form__error" id="fb-training-time-error"></p>
           </div>
         </fieldset>
 
