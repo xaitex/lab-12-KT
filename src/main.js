@@ -96,13 +96,13 @@ form.addEventListener('reset', () => {
 });
 
 list.addEventListener('click', (event) => {
-  if (handleCatalogClick(event) === 'favorite') {
-    const card = event.target.closest('.card');
-    const pressed = card.querySelector('[data-action="favorite"]').getAttribute('aria-pressed') === 'true';
+  const result = handleCatalogClick(event, list);
+  if (result?.action === 'favorite' && result.card.dataset.id !== undefined) {
+    const pressed = result.button.getAttribute('aria-pressed') === 'true';
     if (pressed) {
-      favorites.add(card.dataset.id);
+      favorites.add(result.card.dataset.id);
     } else {
-      favorites.delete(card.dataset.id);
+      favorites.delete(result.card.dataset.id);
     }
     counter.textContent = formatFavorites(favorites.size);
   }
