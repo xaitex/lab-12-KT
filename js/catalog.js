@@ -1,9 +1,11 @@
 import { createCard } from './card.js';
+import { requireElement } from './dom.js';
+import { categoryLabel } from './format.js';
 import { createHighlightedText } from './highlight.js';
 const NO_DATA_MESSAGE = 'У каталозі ще немає жодної вправи.';
 // Текст порожнього стану з умов відбору: «За запитом «жим» у категорії «Руки» вправ не знайдено.»
 // Запит користувача потрапляє в DOM лише через textContent
-export function describeEmptyResult(state, categoryLabel) {
+export function describeEmptyResult(state) {
     const conditions = [];
     const query = state.query.trim();
     if (query !== '') {
@@ -19,7 +21,8 @@ export function describeEmptyResult(state, categoryLabel) {
         return 'Вправ не знайдено.';
     }
     const text = `${conditions.join(' ')} вправ не знайдено.`;
-    return text[0].toLocaleUpperCase('uk-UA') + text.slice(1);
+    // charAt, а не text[0]: звернення за індексом має тип string | undefined
+    return text.charAt(0).toLocaleUpperCase('uk-UA') + text.slice(1);
 }
 // Порожній стан: окремий елемент списку без класу catalog__item, тож підсітка картки
 // на нього не поширюється, а правило grid-column: 1 / -1 з ЛР7 розтягує його на всю ширину.
@@ -41,7 +44,7 @@ export function createEmptyState(message, resetFormId = null) {
     return item;
 }
 // Замінює вміст списку одним викликом і повертає кількість відрендерених карток.
-// Без параметрів options працює так само, як у ЛР8
+// Без options працює так само, як у ЛР8
 export function renderCatalog(list, items, template, { query = '', emptyMessage = NO_DATA_MESSAGE, resetFormId = null } = {}) {
     if (items.length === 0) {
         list.replaceChildren(createEmptyState(emptyMessage, resetFormId));
@@ -49,7 +52,7 @@ export function renderCatalog(list, items, template, { query = '', emptyMessage 
     }
     list.replaceChildren(...items.map((item) => {
         const card = createCard(item, template);
-        card.querySelector('.card__link').replaceChildren(...createHighlightedText(item.title, query));
+        requireElement('.card__link', HTMLAnchorElement, card).replaceChildren(...createHighlightedText(item.title, query));
         return card;
     }));
     return items.length;

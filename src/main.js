@@ -6,7 +6,7 @@ import { DEFAULT_STATE, SORT_KEYS } from './types/filter-state.js';
 import { requireElement } from './dom.js';
 import { describeEmptyResult, renderCatalog } from './catalog.js';
 import { handleCatalogClick } from './actions.js';
-import { categoryLabel, formatFavorites, formatFound } from './format.js';
+import { formatFavorites, formatFound } from './format.js';
 import { applyFilters, calculateStats, countByCategory, countByDifficulty } from './collection.js';
 import { renderStats } from './stats.js';
 import { buildFilterParams, parseFilterParams, readFilterState, writeFilterState } from './filters.js';
@@ -35,7 +35,7 @@ function update() {
   const visible = applyFilters(exercises, state);
   renderCatalog(list, visible, template, exercises.length === 0 ? {} : {
     query: state.query,
-    emptyMessage: describeEmptyResult(state, categoryLabel),
+    emptyMessage: describeEmptyResult(state),
     resetFormId: form.id,
   });
   for (const id of favorites) {
