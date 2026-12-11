@@ -1,0 +1,1840 @@
+/*
+  Силовий Атлет — основна таблиця стилів (ЛР5).
+  Автор: Бруяка В. В., група ІН-42, СумДУ.
+
+  Порядок шарів каскаду: reset → base → components → utilities.
+  Пізніший шар перемагає ранній незалежно від специфічності селекторів.
+  Усі кольори, відступи й радіуси беруться з токенів на :root;
+  темна тема лише перевизначає токени (медіазапит prefers-color-scheme одразу після них).
+*/
+@layer reset, base, components, utilities;
+
+/* ---------- Токени дизайну ---------- */
+@layer base {
+  :root {
+    color-scheme: light dark;
+
+    /* Кольори: світла тема (контраст перевірено за WCAG 2.2) */
+    --color-bg: #f5f6fa;            /* фон сторінки */
+    --color-surface: #ffffff;       /* картки, форми, таблиці */
+    --color-surface-alt: #eef0f6;   /* смуги «зебри», підкладки */
+    --color-text: #14171f;          /* основний текст, 17.9:1 на surface */
+    --color-muted: #4b5363;         /* підказки, другорядний текст, 7.7:1 */
+    --color-accent: #c2410c;        /* енергійний помаранчевий акцент */
+    --color-on-accent: #ffffff;     /* текст на акценті, 5.2:1 */
+    --color-link: #b4370a;          /* посилання, 6.0:1 */
+    --color-border: #7b8497;        /* межі полів, 3.8:1 (≥ 3:1 для UI) */
+    --color-focus: #1d4ed8;         /* кільце фокусу, 6.7:1 */
+    --color-error: #b91c1c;         /* помилки валідації, 6.5:1 */
+    --color-success: #15803d;       /* успіх, 5.0:1 */
+    --color-header-bg: #14171f;     /* шапка й підвал */
+    --color-header-text: #ffffff;
+    --color-header-accent: #ff8a4c; /* поточний пункт меню в шапці, 7.7:1 */
+    --color-level-1: #15803d;       /* рівень «Початковий» */
+    --color-level-2: #b45309;       /* рівень «Середній» */
+    --color-level-3: #b91c1c;       /* рівень «Високий» */
+    --color-track: #d5d9e2;         /* незаповнені поділки індикатора рівня */
+    --color-mark-bg: #ffe08a;       /* виділення <mark> */
+    --color-mark-text: #14171f;
+
+    /* Шрифти */
+    --font-body: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-heading: "Segoe UI Black", "Arial Black", var(--font-body);
+    --font-mono: Consolas, "Cascadia Mono", "Courier New", monospace;
+    --font-size-base: 1rem;
+    --line-height: 1.6;
+
+    /* Відступи (у rem, відносно розміру шрифту кореня) */
+    --space-xs: 0.25rem;
+    --space-s: 0.5rem;
+    --space-m: 1rem;
+    --space-l: 2rem;
+    --space-xl: 3rem;
+
+    /* Радіуси, тіні, ширини */
+    --radius-s: 0.25rem;
+    --radius-m: 0.5rem;
+    --radius-l: 1rem;
+    --border-width: 1px;
+    --focus-ring: 3px solid var(--color-focus);
+    --shadow: 0 1px 2px rgb(20 23 31 / 0.08), 0 4px 12px rgb(20 23 31 / 0.08);
+    --measure: 65ch;
+    --page-width: 72rem;
+  }
+
+  /* Темна тема: змінюються лише значення токенів, правила компонентів не дублюються */
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-bg: #11141b;
+      --color-surface: #1a1f29;
+      --color-surface-alt: #222834;
+      --color-text: #eef1f6;          /* 14.6:1 на surface */
+      --color-muted: #a9b1c1;         /* 7.7:1 */
+      --color-accent: #ff7a45;
+      --color-on-accent: #14171f;     /* темний текст на світлому акценті, 6.9:1 */
+      --color-link: #ff9a6b;          /* 7.9:1 */
+      --color-border: #6b7489;        /* 3.5:1 */
+      --color-focus: #7cb4ff;         /* 7.7:1 */
+      --color-error: #ff7b7b;         /* 6.6:1 */
+      --color-success: #4ade80;
+      --color-header-bg: #0a0c11;
+      --color-header-text: #eef1f6;
+      --color-header-accent: #ff8a4c;
+      --color-level-1: #4ade80;
+      --color-level-2: #fbbf24;
+      --color-level-3: #ff7b7b;
+      --color-track: #3a4252;
+      --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 12px rgb(0 0 0 / 0.35);
+    }
+  }
+}
+
+/* ---------- Скидання стилів ---------- */
+@layer reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  body,
+  h1, h2, h3, h4,
+  p, ul, ol, dl, dd,
+  figure, blockquote {
+    margin: 0;
+  }
+
+  html {
+    text-size-adjust: 100%;
+  }
+
+  img,
+  picture,
+  video {
+    display: block;
+    max-inline-size: 100%;
+    block-size: auto;
+  }
+
+  input,
+  button,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  table {
+    border-collapse: collapse;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms;
+      animation-duration: 0.01ms;
+    }
+  }
+}
+
+/* ---------- Базові стилі елементів ---------- */
+@layer base {
+  html {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: 100%;
+    line-height: var(--line-height);
+    scroll-padding-block-start: var(--space-l);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-heading);
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  h1 {
+    font-size: clamp(1.75rem, 1.2rem + 2.5vw, 2.75rem);
+    margin-block-end: var(--space-m);
+  }
+
+  h2 {
+    font-size: clamp(1.375rem, 1.1rem + 1.2vw, 1.875rem);
+    margin-block: var(--space-l) var(--space-m);
+  }
+
+  h3 {
+    font-size: 1.25rem;
+    margin-block-end: var(--space-s);
+  }
+
+  p,
+  ul,
+  ol,
+  dl,
+  figure,
+  blockquote,
+  table {
+    margin-block-end: var(--space-m);
+  }
+
+  ul,
+  ol {
+    padding-inline-start: var(--space-l);
+  }
+
+  li + li {
+    margin-block-start: var(--space-xs);
+  }
+
+  a {
+    color: var(--color-link);
+    text-decoration-thickness: 0.08em;
+    text-underline-offset: 0.2em;
+  }
+
+  a:hover {
+    text-decoration-thickness: 0.15em;
+  }
+
+  /* Видимий фокус для всіх інтерактивних елементів (лише при навігації клавіатурою) */
+  :focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  strong {
+    font-weight: 700;
+  }
+
+  mark {
+    background-color: var(--color-mark-bg);
+    color: var(--color-mark-text);
+    padding-inline: 0.15em;
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.95em;
+  }
+
+  abbr[title] {
+    text-decoration: underline dotted;
+    cursor: help;
+  }
+
+  figcaption {
+    color: var(--color-muted);
+    font-size: 0.9375rem;
+    margin-block-start: var(--space-s);
+  }
+
+  /* Базовий вигляд таблиць; вирівнювання чисел задає компонент .data-table */
+  table th[scope="col"] {
+    text-align: start;
+  }
+
+  th,
+  td {
+    padding: var(--space-s) var(--space-m);
+    vertical-align: top;
+  }
+
+  caption {
+    font-weight: 700;
+    text-align: start;
+    padding-block-end: var(--space-s);
+  }
+
+  address {
+    font-style: normal;
+  }
+
+  hr {
+    border: 0;
+    border-block-start: var(--border-width) solid var(--color-border);
+  }
+}
+
+/* ---------- Компоненти (класи за методологією BEM) ---------- */
+@layer components {
+
+  /* Шапка сайту */
+  .site-header {
+    background-color: var(--color-header-bg);
+    color: var(--color-header-text);
+    padding: var(--space-m) max(var(--space-m), (100% - var(--page-width)) / 2);
+    border-block-end: 4px solid var(--color-accent);
+  }
+
+  .site-header__brand {
+    margin-block-end: var(--space-s);
+    font-size: 0.9375rem;
+  }
+
+  .site-header__brand strong {
+    font-family: var(--font-heading);
+    font-size: 1.375rem;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--color-header-accent);
+  }
+
+  .site-nav__list {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+
+  /* Мінімальна ціль натискання 24×24 px (WCAG 2.5.8): внутрішні відступи */
+  .site-nav__link {
+    display: inline-block;
+    padding: var(--space-s) var(--space-m);
+    border-radius: var(--radius-m);
+    color: var(--color-header-text);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .site-nav__link:hover {
+    background-color: rgb(255 255 255 / 0.12);
+  }
+
+  /* Поточна сторінка: колір + підкреслення (не лише колір) */
+  .site-nav__link[aria-current="page"] {
+    color: var(--color-header-accent);
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.35em;
+  }
+
+  .site-header :focus-visible,
+  .site-footer :focus-visible {
+    outline-color: var(--color-header-accent);
+  }
+
+  /* Основний вміст */
+  .page {
+    max-inline-size: var(--page-width);
+    margin-inline: auto;
+    padding: var(--space-l) var(--space-m) var(--space-xl);
+  }
+
+  /* Текстові сторінки: довжина рядка до 65 символів */
+  .page--text > p,
+  .page--text section > p,
+  .page--text li,
+  .page--text figcaption,
+  .page--text .faq__item {
+    max-inline-size: var(--measure);
+  }
+
+  /* Зміст сторінки */
+  .toc {
+    background-color: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-inline-start: 6px solid var(--color-accent);
+    border-radius: var(--radius-m);
+    padding: var(--space-m) var(--space-l);
+    margin-block-end: var(--space-l);
+    max-inline-size: 40rem;
+  }
+
+  .toc__title {
+    margin-block-end: var(--space-s);
+  }
+
+  .toc__list {
+    margin-block-end: 0;
+  }
+
+  .toc__list a {
+    display: inline-block;
+    padding-block: var(--space-xs);
+  }
+
+  /* Хлібні крихти: роздільник виводиться псевдоелементом */
+  .breadcrumbs__list {
+    padding: 0;
+    list-style: none;
+    font-size: 0.9375rem;
+  }
+
+
+  .breadcrumbs__item + .breadcrumbs__item::before {
+    content: "›";
+    margin-inline: var(--space-s);
+    color: var(--color-muted);
+  }
+
+  .breadcrumbs__item a {
+    display: inline-block;
+    padding-block: var(--space-xs);
+  }
+
+  .breadcrumbs__item[aria-current="page"] {
+    color: var(--color-muted);
+    font-weight: 600;
+  }
+
+  .back-link a {
+    display: inline-block;
+    padding-block: var(--space-xs);
+    font-weight: 600;
+  }
+
+  /* Вступ на головній сторінці */
+  .intro {
+    background-color: var(--color-surface);
+    border-radius: var(--radius-l);
+    box-shadow: var(--shadow);
+    padding: var(--space-l);
+    margin-block-end: var(--space-l);
+  }
+
+  .intro > h2 {
+    margin-block-start: 0;
+  }
+
+  .intro__image {
+    inline-size: 25rem;
+    border-radius: var(--radius-m);
+    margin-block-end: var(--space-m);
+  }
+
+  .intro > p {
+    max-inline-size: var(--measure);
+    margin-block-end: 0;
+  }
+
+  /* Сітка каталогу (компонування - у блоці «Компонування Grid (ЛР7)») */
+  .catalog__list {
+    padding: 0;
+    list-style: none;
+  }
+
+
+  /* Картка вправи */
+  .card {
+    background-color: var(--color-surface);
+    border-block-start: 6px solid var(--color-accent);
+    border-radius: var(--radius-l);
+    box-shadow: var(--shadow);
+    padding: var(--space-m) var(--space-m) var(--space-l);
+  }
+
+  /* Допоміжні вправи (data value="false") виділяються нейтральною смугою */
+  .card:has(.card__type data[value="false"]) {
+    border-block-start-color: var(--color-border);
+  }
+
+  .card__title {
+    font-size: 1.1875rem;
+  }
+
+  .card__link {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .card__link:hover {
+    color: var(--color-link);
+    text-decoration: underline;
+  }
+
+  .card__image {
+    inline-size: 100%;
+    object-fit: cover;
+    border-radius: var(--radius-m);
+    margin-block-end: var(--space-m);
+  }
+
+  .card > p {
+    margin-block-end: var(--space-s);
+    font-size: 0.9375rem;
+  }
+
+  .card > p strong {
+    color: var(--color-muted);
+    font-weight: 600;
+  }
+
+  .card__category {
+    inline-size: fit-content;
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+    border-radius: 999px;
+    padding: var(--space-xs) var(--space-m);
+    font-weight: 700;
+    font-size: 0.8125rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  /* Рівень складності: три поділки + текст. Модифікатор задає кількість заповнених поділок */
+  .card__level {
+    --level-fill-1: var(--color-track);
+    --level-fill-2: var(--color-track);
+    --level-fill-3: var(--color-track);
+    color: var(--level-color, var(--color-text));
+    font-weight: 700;
+  }
+
+  .card__level::before {
+    content: "";
+    display: inline-block;
+    vertical-align: middle;
+    margin-inline-end: var(--space-s);
+    inline-size: 3rem;
+    block-size: 0.625rem;
+    border-radius: var(--radius-s);
+    background:
+      linear-gradient(var(--level-fill-1), var(--level-fill-1)) left / 30% 100% no-repeat,
+      linear-gradient(var(--level-fill-2), var(--level-fill-2)) center / 30% 100% no-repeat,
+      linear-gradient(var(--level-fill-3), var(--level-fill-3)) right / 30% 100% no-repeat;
+  }
+
+  .card__level--beginner {
+    --level-color: var(--color-level-1);
+    --level-fill-1: var(--level-color);
+  }
+
+  .card__level--intermediate {
+    --level-color: var(--color-level-2);
+    --level-fill-1: var(--level-color);
+    --level-fill-2: var(--level-color);
+  }
+
+  .card__level--advanced {
+    --level-color: var(--color-level-3);
+    --level-fill-1: var(--level-color);
+    --level-fill-2: var(--level-color);
+    --level-fill-3: var(--level-color);
+  }
+
+  .card__reps data {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .card__desc {
+    color: var(--color-muted);
+  }
+
+  /* Бокова пам'ятка і цитата */
+  .aside-note {
+    max-inline-size: var(--page-width);
+    margin-inline: auto;
+    padding: 0 var(--space-m) var(--space-xl);
+  }
+
+  .quote {
+    border-inline-start: 6px solid var(--color-accent);
+    background-color: var(--color-surface);
+    border-radius: 0 var(--radius-m) var(--radius-m) 0;
+    padding: var(--space-m) var(--space-l);
+    font-size: 1.125rem;
+    font-style: italic;
+    max-inline-size: var(--measure);
+  }
+
+  /* Головне зображення сторінки деталей */
+  .hero img {
+    inline-size: 100%;
+    max-inline-size: 50rem;
+    border-radius: var(--radius-l);
+  }
+
+  /* Список характеристик */
+  .def-list {
+    max-inline-size: var(--measure);
+    background-color: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-m);
+    overflow: hidden;
+  }
+
+  .def-list__term,
+  .def-list__desc {
+    padding: var(--space-s) var(--space-m);
+    border-block-end: var(--border-width) solid var(--color-surface-alt);
+  }
+
+  .def-list__term {
+    font-weight: 700;
+    background-color: var(--color-surface-alt);
+    border-inline-start: 4px solid var(--color-accent);
+  }
+
+  .def-list__desc {
+    margin: 0;
+  }
+
+  /* Таблиця даних */
+  .data-table {
+    inline-size: 100%;
+    background-color: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    font-size: 0.9375rem;
+  }
+
+  .data-table__caption {
+    font-size: 1rem;
+  }
+
+  .data-table thead th {
+    background-color: var(--color-header-bg);
+    color: var(--color-header-text);
+    vertical-align: bottom;
+  }
+
+  .data-table tbody tr:nth-child(even) {
+    background-color: var(--color-surface-alt);
+  }
+
+  .data-table tbody th {
+    text-align: start;
+    font-weight: 600;
+  }
+
+  .data-table td,
+  .data-table tbody th {
+    border-block-start: var(--border-width) solid var(--color-surface-alt);
+  }
+
+  /* Числа вирівнюються праворуч; це правило перемагає base-правило
+     «table th[scope="col"]» завдяки пізнішому шару, хоча його специфічність менша */
+  .data-table__num {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Кроки інструкції з власними лічильниками */
+  .steps {
+    counter-reset: step;
+    list-style: none;
+    padding-inline-start: 0;
+  }
+
+  .steps > li {
+    counter-increment: step;
+    position: relative;
+    padding-inline-start: 2.75rem;
+    margin-block-end: var(--space-m);
+  }
+
+  .steps > li::before {
+    content: counter(step);
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: 0;
+    inline-size: 2rem;
+    line-height: 2rem;
+    text-align: center;
+    border-radius: 50%;
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+    font-weight: 700;
+  }
+
+  .feature-list {
+    list-style: square;
+  }
+
+  .feature-list li::marker {
+    color: var(--color-accent);
+  }
+
+  /* Відео */
+  .media__video {
+    inline-size: 22.5rem;
+    max-inline-size: 100%;
+    border-radius: var(--radius-l);
+    background-color: #000;
+    box-shadow: var(--shadow);
+  }
+
+  /* Часті запитання: власний маркер summary */
+  .faq__item {
+    background-color: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-m);
+    margin-block-end: var(--space-s);
+  }
+
+  .faq__question {
+    list-style: none;
+    padding: var(--space-m);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .faq__question::before {
+    content: "+";
+    display: inline-block;
+    margin-inline-end: var(--space-s);
+    inline-size: 1.5rem;
+    text-align: center;
+    color: var(--color-accent);
+    font-size: 1.25rem;
+    line-height: 1;
+  }
+
+  .faq__item[open] > .faq__question::before {
+    content: "−";
+  }
+
+  .faq__item > p {
+    padding: 0 var(--space-m) var(--space-m) calc(var(--space-m) + 2rem);
+    margin: 0;
+  }
+
+  /* Підвал */
+  .site-footer {
+    background-color: var(--color-header-bg);
+    color: var(--color-header-text);
+    padding: var(--space-l) max(var(--space-m), (100% - var(--page-width)) / 2);
+    border-block-start: 4px solid var(--color-accent);
+    font-size: 0.9375rem;
+  }
+
+  .site-footer a {
+    color: var(--color-header-accent);
+  }
+
+  .site-footer__title {
+    margin-block-end: var(--space-s);
+  }
+
+  .site-footer__address {
+    margin-block-end: var(--space-m);
+  }
+
+  .site-footer__list {
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-footer__link {
+    display: inline-block;
+    padding-block: var(--space-xs);
+    font-weight: 600;
+  }
+
+  .site-footer__link[aria-current="page"] {
+    text-decoration-thickness: 3px;
+  }
+
+  .site-footer__copy {
+    margin: 0;
+    opacity: 0.85;
+  }
+}
+
+/* ---------- Форми (той самий шар components, блок відкрито повторно) ---------- */
+@layer components {
+  .form {
+    max-inline-size: 42rem;
+    accent-color: var(--color-accent);   /* радіокнопки, прапорці, повзунок */
+  }
+
+  .form__group {
+    background-color: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-m);
+    padding: var(--space-m) var(--space-l) var(--space-s);
+    margin: 0 0 var(--space-l);
+    min-inline-size: 0;
+  }
+
+  /* Вкладена група (радіокнопки рівня) без власного фону */
+  .form__group .form__group {
+    background-color: transparent;
+    padding: var(--space-s) var(--space-m);
+    margin-block-end: var(--space-m);
+  }
+
+  .form__legend {
+    padding-inline: var(--space-s);
+    font-weight: 700;
+    font-size: 1.0625rem;
+  }
+
+  /* Підпис над полем, поля однакової ширини */
+  .form__row {
+    margin-block-end: var(--space-m);
+  }
+
+  .form__row--check {
+    margin-block-end: var(--space-s);
+  }
+
+  /* Підпис стає блоком і тому стоїть над полем */
+  .form__label {
+    display: block;
+    margin-block-end: var(--space-xs);
+    font-weight: 600;
+  }
+
+  .form__choice {
+    display: inline-block;
+    min-block-size: 1.5rem;
+    padding-block: var(--space-xs);
+    cursor: pointer;
+  }
+
+  .form__control {
+    inline-size: 100%;
+    min-block-size: 2.75rem;
+    padding: var(--space-s) var(--space-m);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    border: 2px solid var(--color-border);   /* межа 3.8:1 до фону (≥ 3:1) */
+    border-radius: var(--radius-s);
+  }
+
+  textarea.form__control {
+    resize: vertical;
+    min-block-size: 7rem;
+  }
+
+  .form__control::placeholder {
+    color: var(--color-muted);
+    opacity: 1;
+  }
+
+  .form__check {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    margin: 0 var(--space-s) 0 0;
+    vertical-align: middle;
+  }
+
+  .form__range {
+    inline-size: 100%;
+    max-inline-size: 24rem;
+  }
+
+  /* Підказка під полем: другорядний колір, менший кегль */
+  .form__hint {
+    margin-block: calc(var(--space-s) * -1) var(--space-m);
+    color: var(--color-muted);
+    font-size: 0.875rem;
+  }
+
+  .form__control:hover {
+    border-color: var(--color-text);
+  }
+
+  /* Фокус: кільце фокусу + колір межі */
+  .form__control:focus-visible,
+  .form__check:focus-visible,
+  .form__range:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+    border-color: var(--color-focus);
+  }
+
+  /* Помилка показується лише після взаємодії користувача.
+     Не тільки колір: товща ліва межа й текстова позначка біля підпису.
+     Ці правила діють, лише поки форма перевіряється браузером (без JavaScript):
+     скрипт встановлює noValidate, з'являється атрибут novalidate, і стан показує aria-invalid (ЛР10) */
+  .form:not([novalidate]) .form__control:user-invalid {
+    border-color: var(--color-error);
+    border-inline-start-width: 8px;
+  }
+
+  .form:not([novalidate]) .form__row:has(.form__control:user-invalid) .form__label::after,
+  .form:not([novalidate]) .form__group:has(.form__check:user-invalid) > .form__legend::after,
+  .form:not([novalidate]) .form__row--check:has(.form__check:user-invalid) .form__choice::after {
+    content: " ⚠ перевірте значення";
+    color: var(--color-error);
+    font-weight: 700;
+  }
+
+  .form__actions .button + .button {
+    margin-inline-start: var(--space-m);
+  }
+
+  /* Кнопки */
+  .button {
+    display: inline-block;
+    min-block-size: 2.75rem;
+    padding: var(--space-s) var(--space-l);
+    border: 2px solid transparent;
+    border-radius: var(--radius-m);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .button:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 3px;
+  }
+
+  .button--primary {
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .button--primary:hover {
+    background-color: var(--color-link);
+    border-color: var(--color-link);
+  }
+
+  .button--secondary {
+    background-color: var(--color-surface);
+    border-color: var(--color-border);
+    color: var(--color-text);
+  }
+
+  .button--secondary:hover {
+    border-color: var(--color-text);
+  }
+
+  .button:active {
+    transform: translateY(1px);
+  }
+
+}
+
+/* ---------- Компонування Flexbox (ЛР6): шапка, навігація, хлібні крихти, підвал ---------- */
+@layer components {
+  /* Шапка: назва – меню – пошук в одному рядку, на вузькому екрані переносяться */
+  .site-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s) var(--space-l);
+  }
+
+  .site-header__brand {
+    flex: 1 1 100%;   /* підпис автора займає власний рядок над панеллю */
+    margin: 0;
+  }
+
+  .site-header__search {
+    margin-inline-start: auto;   /* притискає пошук до кінця рядка */
+  }
+
+  /* Рядок «поле – дія»: поле росте, кнопка зберігає свій розмір */
+  .search {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs) var(--space-s);
+    min-inline-size: 0;
+  }
+
+  .search__label {
+    flex: 1 1 100%;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .search__input {
+    flex: 1 1 12rem;
+    inline-size: auto;
+    min-inline-size: 0;
+  }
+
+  .search .button {
+    flex: none;
+  }
+
+  .site-nav__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-s);
+  }
+
+  .site-nav__list li + li {
+    margin-block-start: 0;
+  }
+
+  /* Хлібні крихти: роздільник – ::before самого пункту, тому не переноситься окремо */
+  .breadcrumbs__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-xs) 0;
+  }
+
+  .breadcrumbs__item + .breadcrumbs__item {
+    margin-block-start: 0;
+  }
+
+  /* Підвал: заголовок і © на всю ширину, адреса й службові посилання поруч */
+  .site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-m) var(--space-l);
+  }
+
+  .site-footer__title,
+  .site-footer__copy {
+    flex: 1 1 100%;
+    margin: 0;
+  }
+
+  .site-footer__address {
+    flex: 1 1 20rem;
+    margin: 0;
+    overflow-wrap: anywhere;   /* довга адреса пошти не розпирає підвал */
+  }
+
+  .site-footer__nav {
+    flex: 0 1 auto;
+  }
+
+  .site-footer__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s) var(--space-m);
+    margin: 0;
+  }
+}
+
+/* ---------- Компонування Flexbox (ЛР6): панель фільтрів і чипи ---------- */
+@layer components {
+  /* Поля фільтра стоять у рядок і переносяться; легенда групи лишається над ними */
+  .filters .form {
+    max-inline-size: 56rem;
+  }
+
+  .filters__panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-m) var(--space-l);
+    max-inline-size: 56rem;
+  }
+
+  .filters__field {
+    flex: 1 1 14rem;
+    min-inline-size: 0;
+    margin: 0;
+  }
+
+  .filters__field--wide {
+    flex-grow: 2;
+  }
+
+  .filters__check,
+  .filters__actions {
+    flex: 1 1 100%;
+    margin: 0;
+  }
+
+  /* Чипи: звичайна група перемикачів name="category" у fieldset з legend */
+  .chips {
+    flex: 1 1 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .chips__legend {
+    padding: 0;
+    margin-block-end: var(--space-s);
+    font-weight: 600;
+  }
+
+  .chip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    min-block-size: 2.5rem;
+    padding: var(--space-xs) var(--space-m);
+    background-color: var(--color-surface);
+    border: 2px solid var(--color-border);
+    border-radius: 999px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* Поле приховане візуально, але лишається в порядку фокусу й дереві доступності */
+  .chip__input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .chip:hover {
+    border-color: var(--color-text);
+    background-color: var(--color-surface-alt);
+  }
+
+  /* Вибраний чип: акцентне тло + позначка ✓ (не лише колір) */
+  .chip:has(.chip__input:checked) {
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .chip:has(.chip__input:checked)::before {
+    content: "✓";
+    font-weight: 700;
+  }
+
+  .chip:has(.chip__input:focus-visible) {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  /* Рядок кнопок форми: основна й другорядна дія поруч, переносяться на вузькому екрані */
+  .form__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s) var(--space-m);
+  }
+
+  .form__actions .button + .button {
+    margin-inline-start: 0;
+  }
+}
+
+/* ---------- Компонування Flexbox (ЛР6): картка ---------- */
+@layer components {
+  /* Ряди карток на Flexbox з ЛР6 замінено сіткою Grid (блок «Компонування Grid (ЛР7): сітка каталогу») */
+
+  .card > p {
+    margin: 0;
+  }
+
+  .card__title {
+    margin: 0;
+    overflow-wrap: anywhere;   /* довга назва не розпирає картку */
+  }
+
+  .card__image {
+    margin: 0;
+  }
+
+  /* Бейдж категорії й позначка типу вправи в рядок, по центру поперечної осі */
+  .card__badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s);
+  }
+
+  .card__badges > p {
+    margin: 0;
+  }
+
+  .card__type {
+    padding: var(--space-xs) var(--space-s);
+    border: 2px solid var(--color-accent);
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 700;
+  }
+
+  .card:has(.card__type data[value="false"]) .card__type {
+    border-color: var(--color-border);
+  }
+
+  /* Нижня частина: обсяг і рівень складності в рядок (Flexbox); її рядок у підсітці
+     спільний для всіх карток ряду, тому margin-block-start: auto більше не потрібен */
+  .card__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xs) var(--space-m);
+    padding-block-start: var(--space-s);
+    border-block-start: var(--border-width) solid var(--color-surface-alt);
+  }
+
+  .card__footer > p {
+    margin: 0;
+  }
+
+}
+
+/* ---------- Компонування Flexbox (ЛР6): зміст сторінки ---------- */
+@layer components {
+  /* Зображення й характеристики та список визначень перенесено на Grid (ЛР7) */
+
+  /* «На цій сторінці»: посилання в рядок із перенесенням */
+  .toc__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-l);
+    padding: 0;
+    list-style: none;
+  }
+
+  .toc__list li + li {
+    margin-block-start: 0;
+  }
+
+  .toc {
+    max-inline-size: none;
+  }
+}
+
+/* ---------- Компонування Flexbox (ЛР6): форми й дії таблиці ---------- */
+@layer components {
+  /* Група перемикачів: варіанти в рядок із перенесенням */
+  .form__group--choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-l);
+  }
+
+  .form__group--choices > .form__row {
+    margin: 0;
+  }
+
+  /* Прапорець / перемикач і підпис вирівняні по центру поперечної осі */
+  .form__row--check,
+  .form__choice {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+  }
+
+  .form__check {
+    flex: none;
+    margin: 0;
+  }
+
+  /* Дії над рядком таблиці – в рядок усередині клітинки; сама таблиця лишається таблицею */
+  .row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-m);
+  }
+
+  /* Широка таблиця прокручується у власному контейнері, а не вся сторінка */
+  .table-scroll {
+    position: relative;   /* утримує приховані (absolute) підписи всередині контейнера */
+    max-inline-size: 100%;
+    overflow-x: auto;
+    margin-block-end: var(--space-m);
+  }
+
+  .table-scroll:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  .table-scroll > .data-table {
+    margin: 0;
+  }
+
+  .row-actions a {
+    display: inline-block;
+    padding-block: var(--space-xs);
+    font-weight: 600;
+  }
+}
+
+/* ---------- Компонування Grid (ЛР7): каркас сторінки ---------- */
+@layer components {
+  /* Каркас: області йдуть у тому самому порядку, що й елементи в розмітці.
+     Рядок main має розмір 1fr і забирає вільну висоту, тому підвал притиснутий донизу.
+     Рядок aside є лише на головній сторінці; на інших він порожній і має висоту 0 */
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto auto;
+    grid-template-areas:
+      "header"
+      "main"
+      "aside"
+      "footer";
+    min-block-size: 100dvh;
+  }
+
+  .layout > .site-header {
+    grid-area: header;
+  }
+
+  /* Ширина вмісту обмежена (max-inline-size) і центрована (margin-inline: auto з .page) */
+  .layout > .page {
+    grid-area: main;
+    inline-size: 100%;
+    overflow-wrap: break-word;   /* довге слово переноситься, якщо стовпець не розширюється */
+  }
+
+  .layout > .aside-note {
+    grid-area: aside;
+    inline-size: 100%;
+  }
+
+  .layout > .site-footer {
+    grid-area: footer;
+  }
+}
+
+/* ---------- Компонування Grid (ЛР7): сітка каталогу ---------- */
+@layer components {
+  /* Стільки стовпців, скільки вміщується, кожен щонайменше 16rem; min(100%, 16rem)
+     не дає стовпцю стати ширшим за контейнер на екрані 320 px.
+     auto-fill зберігає порожні стовпці, тому картки мають однакову ширину
+     в повних і в останньому неповному ряду. Рядки створюються неявно */
+  .catalog__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    gap: var(--space-l);
+    margin: 0;
+  }
+
+  .catalog__item + .catalog__item {
+    margin-block-start: 0;
+  }
+
+  /* Порожній стан (у ЛР8 його створюватиме JavaScript) займає всю ширину сітки.
+     1 / -1 не створює зайвих стовпців, коли сітка звужується до одного */
+  .catalog__empty {
+    grid-column: 1 / -1;
+    padding: var(--space-xl) var(--space-l);
+    background-color: var(--color-surface);
+    border: 2px dashed var(--color-border);
+    border-radius: var(--radius-l);
+    color: var(--color-muted);
+    font-weight: 600;
+    text-align: center;
+  }
+
+  /* Однакові пропорції зображень 4 : 3 (варіант 8); висота резервується до завантаження */
+  .card__image {
+    inline-size: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+}
+
+/* ---------- Компонування Grid (ЛР7): підсітка картки ---------- */
+@layer components {
+  /* Картка має 6 дочірніх елементів в окремих рядках: назва, зображення, група м'язів
+     і тип, опис техніки, дата, нижня частина зі складністю. Тому span 6.
+     Підсітка передає доріжки лише безпосереднім дочірнім елементам, а картка
+     <article> лежить у <li>, тому підсіткою спершу стає <li>, а потім <article> */
+  .catalog__item {
+    display: grid;
+    grid-row: span 6;
+    grid-template-rows: subgrid;
+    min-inline-size: 0;
+  }
+
+  .card {
+    display: grid;
+    grid-row: span 6;
+    grid-template-rows: subgrid;
+    row-gap: var(--space-s);   /* власний проміжок замість успадкованого від сітки каталогу */
+    min-inline-size: 0;
+  }
+}
+
+/* ---------- Компонування Grid (ЛР7): сторінка деталей ---------- */
+@layer components {
+  /* Сітка сторінки: стільки стовпців по 26rem, скільки вміщується (на сторінці
+     шириною 72rem - два, на вузькому екрані - один). auto-fit: якщо стовпців
+     уміщується більше, ніж зайнято, порожні схлопуються, а зайняті розширюються */
+  .page--details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+    column-gap: var(--space-l);
+    align-content: start;
+  }
+
+  /* Посилання назад, хлібні крихти, заголовок, зміст, опис, таблиця і форма
+     займають усю ширину сітки */
+  .page--details > * {
+    grid-column: 1 / -1;
+    min-inline-size: 0;
+  }
+
+  /* Розділ характеристик і його обгортка беруть стовпці батьківської сітки (subgrid),
+     тож зображення й список визначень стають у два стовпці сторінки */
+  .details__chars,
+  .overview {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+  }
+
+  .details__chars > h2 {
+    grid-column: 1 / -1;
+  }
+
+  .overview {
+    align-items: start;
+    gap: var(--space-l);
+  }
+
+  .overview__media,
+  .overview__info {
+    min-inline-size: 0;
+    margin: 0;
+  }
+
+  .overview__info {
+    max-inline-size: none;
+  }
+
+  /* Список визначень: назви в першому стовпці, значення в другому; ширина стовпців
+     спільна для всіх пар, тому всі значення починаються на одній вертикалі */
+  .def-list {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+
+  .def-list__term,
+  .def-list__desc {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* Остання пара не має нижньої лінії: рамка списку вже закриває його знизу */
+  .def-list > :nth-last-child(-n + 2) {
+    border-block-end: 0;
+  }
+}
+
+/* ---------- Компонування Grid (ЛР7): форми ---------- */
+@layer components {
+  .form {
+    max-inline-size: 60rem;
+  }
+
+  /* Форма і кожна група полів - окрема сітка: стільки стовпців по 15rem, скільки
+     вміщується (на широкому екрані три, на вузькому один). <legend> не стає
+     елементом сітки і лишається заголовком групи. Поля йдуть у порядку розмітки,
+     тому Tab проходить їх зліва направо й згори донизу */
+  .form,
+  .form > .form__group:not(.filters__panel, .form__group--choices) {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: var(--space-m) var(--space-l);
+    align-items: start;
+  }
+
+  .form > .form__group:not(.filters__panel, .form__group--choices) {
+    padding-block-end: var(--space-l);
+  }
+
+  /* Поле з підказкою: обгортка тримає їх в одній клітинці */
+  .form__field,
+  .form__field > .form__row,
+  .form .form__row,
+  .form .form__group {
+    margin: 0;
+  }
+
+  .form__field > .form__hint {
+    margin: var(--space-xs) 0 0;
+  }
+
+  /* На всю ширину форми: групи полів, групи перемикачів, прапорці, рядок кнопок,
+     а також поле з багаторядковим описом (знаходимо його через :has, без нового класу) */
+  .form > :is(.form__group, .form__row--check, .form__actions),
+  .form__group > :is(.form__group, .form__row--check),
+  .form :is(.form__field, .form__row):has(textarea) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------- Компонування Grid (ЛР7): декоративний псевдоелемент картки ---------- */
+@layer components {
+  /* Кутова позначка базової змагальної вправи. Картка - сітковий контейнер (підсітка),
+     тому ::before без position: absolute став би сьомим елементом сітки й зсунув би
+     вміст. position: absolute виносить його з потоку, і клітинку він не займає.
+     Позначка лише повторює текст «Базова змагальна вправа», тому content порожній */
+  .card {
+    position: relative;
+  }
+
+  .card:has(.card__type data[value="true"])::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    border-start-end-radius: var(--radius-l);
+    background: linear-gradient(225deg, var(--color-accent) 50%, transparent 50%);
+  }
+
+  .card__title {
+    padding-inline-end: var(--space-m);   /* назва не заходить під позначку */
+  }
+}
+
+/* ---------- Динамічний каталог (ЛР8): нові частини картки та стани ---------- */
+@layer components {
+  /* Опис лежить в обгортці .card__more: обгортка завжди займає свій рядок підсітки,
+     навіть коли опис схований, тож решта частин картки не зсувається */
+  .card__more > p {
+    margin: 0;
+    font-size: 0.9375rem;
+  }
+
+  .card__more > p strong {
+    color: var(--color-muted);
+    font-weight: 600;
+  }
+
+  /* Позначка стану: текст + маркер (не лише колір) */
+  .card__status {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-level-1);
+  }
+
+  .card__status::before {
+    content: "●";
+  }
+
+  /* Недоступна вправа: пунктирна рамка й приглушене тло, позначка «□» */
+  .card[data-available="false"] {
+    background-color: var(--color-bg);
+    outline: 2px dashed var(--color-border);
+    outline-offset: -2px;
+    box-shadow: none;
+  }
+
+  .card[data-available="false"] .card__status {
+    color: var(--color-error);
+  }
+
+  .card[data-available="false"] .card__status::before {
+    content: "□";
+  }
+}
+
+/* ---------- Динамічний каталог (ЛР8): дії в картках і лічильник вибраного ---------- */
+@layer components {
+  /* Дії займають власний рядок у нижній частині картки (Flexbox, як решта нижньої частини) */
+  .card__actions {
+    flex: 1 1 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s);
+  }
+
+  .card__details {
+    margin-inline-end: auto;
+    padding-block: var(--space-xs);
+    font-weight: 700;
+  }
+
+  .card__action {
+    min-block-size: 2.25rem;
+    padding: var(--space-xs) var(--space-m);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    border: 2px solid var(--color-border);
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .card__action:hover {
+    border-color: var(--color-text);
+  }
+
+  .card__action:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  /* Стан «у вибраному»: акцентне тло і позначка ✓ (не лише колір) */
+  .card__action[aria-pressed="true"] {
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .card__action[aria-pressed="true"]::before {
+    content: "✓ ";
+  }
+
+  /* Опис розгорнуто: суцільна акцентна рамка і стрілка, що змінює напрямок */
+  .card__action[aria-expanded]::after {
+    content: " ▾";
+  }
+
+  .card__action[aria-expanded="true"] {
+    border-color: var(--color-accent);
+  }
+
+  .card__action[aria-expanded="true"]::after {
+    content: " ▴";
+  }
+
+  /* Лічильник вибраного в шапці */
+  .site-header__favorites {
+    margin: 0;
+    padding: var(--space-xs) var(--space-m);
+    border: 2px solid var(--color-header-accent);
+    border-radius: 999px;
+    color: var(--color-header-text);
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+}
+
+/* ---------- Динамічна сторінка деталей (ЛР8) ---------- */
+@layer components {
+  /* Контейнер, який наповнює JavaScript, не створює власного блоку: його діти
+     стають елементами сітки сторінки деталей з ЛР7, як і раніше. div без семантики,
+     тож display: contents не прибирає нічого з дерева доступності */
+  .details__content {
+    display: contents;
+  }
+
+  .details__content > * {
+    grid-column: 1 / -1;
+    min-inline-size: 0;
+  }
+}
+
+/* ---------- Утиліти ---------- */
+@layer utilities {
+  /* Атрибут hidden перемагає display компонентів: утиліти - останній шар каскаду */
+  [hidden] {
+    display: none;
+  }
+
+  /* Текст доступний для читачів екрана, але прихований візуально */
+  .visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+
+/* ---------- Панель статистики (ЛР9) ---------- */
+@layer components {
+  .stats__groups {
+    display: grid;
+    gap: var(--space-m);
+  }
+
+  .stats__title {
+    margin-block: 0 var(--space-s);
+    font-size: 1rem;
+  }
+
+  /* Плитки «термін - значення»: стільки в рядку, скільки вміщується */
+  .stats__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
+    gap: var(--space-s);
+    margin: 0;
+  }
+
+  .stats__item {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;  /* значення в одному рядку плиток стоять на одній лінії */
+    gap: var(--space-xs);
+    padding: var(--space-s) var(--space-m);
+    background-color: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-m);
+  }
+
+  .stats__item dt {
+    color: var(--color-muted);
+    font-size: 0.875rem;
+    line-height: 1.3;
+  }
+
+  .stats__item dd {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ---------- Каталог із фільтрами (ЛР9): повідомлення про результат ---------- */
+@layer components {
+  .catalog__status {
+    margin-block: 0 var(--space-m);
+    color: var(--color-muted);
+    font-weight: 600;
+  }
+}
+
+/* ---------- Порожній стан і виділення збігу (ЛР9) ---------- */
+@layer components {
+  /* Повідомлення й кнопка скидання одна під одною по центру */
+  .catalog__empty {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-m);
+  }
+
+  .catalog__empty > p {
+    margin: 0;
+  }
+
+  /* Збіг у назві картки: кольори <mark> з базового шару (контраст близько 14:1 в обох темах),
+     підкреслення посилання лишається, щоб назва й далі виглядала як посилання */
+  /* Без бічних відступів базового стилю: збіг усередині слова («від|жим|ання»)
+     не має виглядати як окремі слова */
+  .card__link mark {
+    padding-inline: 0;
+    border-radius: var(--radius-s);
+    text-decoration: inherit;
+  }
+}
+
+/* ---------- Валідація форм засобами JavaScript (ЛР10) ---------- */
+@layer components {
+  /* Текст помилки під полем: колір, жирний шрифт і знак ⚠ (не лише колір).
+     Порожній елемент місця не займає */
+  .form__error {
+    margin: var(--space-xs) 0 0;
+    color: var(--color-error);
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+
+  .form__error::before {
+    content: "⚠ ";
+  }
+
+  .form__error:empty {
+    display: none;
+  }
+
+  /* Поле з показаною помилкою: та сама ознака, що й :user-invalid у ЛР5 - товща ліва межа */
+  .form__control[aria-invalid="true"] {
+    border-color: var(--color-error);
+    border-inline-start-width: 8px;
+  }
+
+  .form__group:has(> .form__row [aria-invalid="true"]) {
+    border-color: var(--color-error);
+    border-inline-start-width: 8px;
+  }
+
+  .form__field--check:has([aria-invalid="true"]) .form__choice {
+    color: var(--color-error);
+  }
+
+  /* Окремий прапорець займає всю ширину сітки форми, як і раніше без обгортки */
+  .form > .form__field--check {
+    grid-column: 1 / -1;
+  }
+
+  /* Зведення помилок перед формою */
+  .error-summary {
+    max-inline-size: 60rem;
+    margin-block: 0 var(--space-l);
+    padding: var(--space-m) var(--space-l);
+    background-color: var(--color-surface);
+    border: 3px solid var(--color-error);
+    border-inline-start-width: 8px;
+    border-radius: var(--radius-m);
+  }
+
+  .error-summary:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 3px;
+  }
+
+  .error-summary__title {
+    margin: 0 0 var(--space-s);
+    color: var(--color-error);
+    font-size: 1.125rem;
+  }
+
+  .error-summary__list {
+    margin: 0;
+    padding-inline-start: var(--space-l);
+  }
+
+  .error-summary__list a {
+    color: var(--color-error);
+    font-weight: 600;
+  }
+}
+
+/* ---------- Попередній перегляд вправи (ЛР10) ---------- */
+@layer components {
+  .preview {
+    margin-block-start: var(--space-xl);
+  }
+
+  .preview__card {
+    max-inline-size: 24rem;
+    margin-block-end: var(--space-l);
+  }
+
+  /* JSON у моноширинному шрифті; довгі рядки переносяться, щоб не було горизонтальної прокрутки */
+  .preview__json {
+    max-inline-size: 60rem;
+    margin: 0;
+    padding: var(--space-m);
+    background-color: var(--color-surface-alt);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-m);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* ---------- Повідомлення про успішне надсилання відгуку (ЛР10) ---------- */
+@layer components {
+  .form-status {
+    max-inline-size: 60rem;
+    margin-block: 0 var(--space-l);
+    padding: var(--space-m) var(--space-l);
+    background-color: var(--color-surface);
+    border: 3px solid var(--color-success);
+    border-inline-start-width: 8px;
+    border-radius: var(--radius-m);
+    font-weight: 600;
+  }
+
+  .form-status::before {
+    content: "✓ ";
+    color: var(--color-success);
+    font-weight: 700;
+  }
+
+  /* Порожня жива область не займає місця, але й не ховається через display: none:
+     інакше вона випала б з дерева доступності, і першу зміну могли б не оголосити */
+  .form-status:empty {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+}

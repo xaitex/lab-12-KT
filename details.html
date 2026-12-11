@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Вправа – Силовий Атлет</title>
+  <meta name="description" content="Детальний розбір біомеханіки, характеристик та тренувальна таблиця підходів для силових вправ.">
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <link rel="stylesheet" href="css/main.css">
+  <script type="module" src="js/details-page.js"></script>
+  <script type="module" src="js/feedback.js"></script>
+</head>
+<body class="layout">
+
+  <header id="site-header" class="site-header">
+    <p class="site-header__brand"><strong>Силовий Атлет</strong> — проєкт студента групи ІН-42 Бруяки Віталія Віталійовича</p>
+    
+    <nav id="main-nav" class="site-nav" aria-label="Основна навігація">
+      <ul class="site-nav__list">
+        <li><a class="site-nav__link" href="index.html">Каталог вправ</a></li>
+        <li><a class="site-nav__link" href="about.html">Про проєкт</a></li>
+      </ul>
+    </nav>
+    <form class="site-header__search search" action="index.html" method="get" role="search">
+      <label class="search__label" for="site-search">Пошук вправи</label>
+      <input class="search__input form__control" type="search" id="site-search" name="query" placeholder="Наприклад, присідання">
+      <button class="button button--primary" type="submit">Знайти</button>
+    </form>
+  </header>
+
+  <main id="main-content" class="page page--text page--details">
+    <p class="back-link"><a href="index.html">&larr; Назад до каталогу вправ</a></p>
+
+    <nav class="breadcrumbs" aria-label="Хлібні крихти">
+      <ol class="breadcrumbs__list">
+        <li class="breadcrumbs__item"><a href="index.html">Каталог вправ</a></li>
+        <li class="breadcrumbs__item" id="bc-category" hidden><a href="index.html#catalog-section">Група м'язів</a></li>
+        <li class="breadcrumbs__item" id="bc-current" aria-current="page">Вправа</li>
+      </ol>
+    </nav>
+
+<noscript>
+      <p>Сторінка вправи формується засобами JavaScript. Увімкніть JavaScript у браузері або поверніться до <a href="index.html">каталогу вправ</a>.</p>
+    </noscript>
+
+    <div class="details__content" id="details-content"></div>
+
+    <template id="details-template">
+      <h1 class="details__title"></h1>
+
+      <nav class="toc" aria-label="На цій сторінці">
+        <p class="toc__title"><strong>На цій сторінці:</strong></p>
+        <ul class="toc__list">
+          <li><a href="#description">Опис та біомеханіка</a></li>
+          <li><a href="#characteristics">Характеристики вправи</a></li>
+          <li><a href="#program-comparison">Програма за рівнями складності</a></li>
+          <li><a href="#feedback">Відгук і запис на тренування</a></li>
+        </ul>
+      </nav>
+
+      <section id="description" class="details__description">
+        <h2>Опис та біомеханіка виконання</h2>
+      </section>
+
+      <section id="characteristics" class="details__chars">
+        <h2>Характеристики вправи</h2>
+        <div class="overview">
+          <figure class="hero overview__media">
+            <picture>
+              <source type="image/avif">
+              <source type="image/webp">
+              <img src="" alt="" width="800" height="533">
+            </picture>
+            <figcaption></figcaption>
+          </figure>
+          <dl class="def-list overview__info">
+            <dt class="def-list__term">Код вправи</dt>
+            <dd class="def-list__desc" data-field="code"></dd>
+
+            <dt class="def-list__term">Категорія (цільова група м'язів)</dt>
+            <dd class="def-list__desc" data-field="category"></dd>
+
+            <dt class="def-list__term">Рівень технічної складності</dt>
+            <dd class="def-list__desc" data-field="difficulty"></dd>
+
+            <dt class="def-list__term">Базовий тренувальний обсяг</dt>
+            <dd class="def-list__desc"><data data-field="reps" value=""></data></dd>
+
+            <dt class="def-list__term">Дата затвердження методики в каталозі</dt>
+            <dd class="def-list__desc"><time data-field="addedAt" datetime=""></time></dd>
+
+            <dt class="def-list__term">Статус (ознака змагальної бази)</dt>
+            <dd class="def-list__desc"><data data-field="isBase" value=""></data></dd>
+
+            <dt class="def-list__term">Доступність у програмі</dt>
+            <dd class="def-list__desc" data-field="available"></dd>
+
+            <dt class="def-list__term">Необхідне обладнання</dt>
+            <dd class="def-list__desc" data-field="equipment"></dd>
+          </dl>
+        </div>
+      </section>
+
+      <section id="program-comparison">
+        <h2>Програма за рівнями складності</h2>
+        <p>Розподіл тренувального навантаження залежно від стажу підготовки атлета.</p>
+        <div class="table-scroll" role="region" aria-labelledby="table-caption" tabindex="0">
+          <table class="data-table">
+            <caption id="table-caption" class="data-table__caption"></caption>
+            <thead>
+              <tr>
+                <th scope="col">Рівень складності (стаж)</th>
+                <th scope="col" class="data-table__num">Кількість робочих підходів</th>
+                <th scope="col" class="data-table__num">Кількість повторень у підході</th>
+                <th scope="col" class="data-table__num">Робоча інтенсивність (% від 1RM)</th>
+                <th scope="col">Відпочинок між підходами</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </template>
+
+    <template id="not-found-template">
+      <h1>Позицію не знайдено</h1>
+      <p class="details__message"></p>
+      <p class="back-link"><a href="index.html">&larr; Перейти до каталогу вправ</a></p>
+    </template>
+
+    <section id="feedback" aria-labelledby="feedback-title">
+      <h2 id="feedback-title">Відгук і запис на тренування</h2>
+      <p>Оцініть вправу та оберіть зручний час тренування з тренером. Форма надсилається методом GET, тому відповіді видно в адресному рядку.</p>
+
+      <p class="form-status" id="feedback-status" aria-live="polite"></p>
+
+      <div class="error-summary" id="feedback-form-errors" tabindex="-1" role="region" aria-labelledby="feedback-form-errors-title" hidden>
+        <h3 class="error-summary__title" id="feedback-form-errors-title">У формі є помилки</h3>
+        <ul class="error-summary__list"></ul>
+      </div>
+
+      <form class="form" id="feedback-form" action="details.html" method="get">
+        <input type="hidden" id="feedback-exercise-id" name="exerciseId" value="">
+
+        <fieldset class="form__group">
+          <legend class="form__legend">Контактні дані</legend>
+
+          <div class="form__field">
+            <p class="form__row">
+              <label class="form__label" for="fb-name">Ім'я (обов'язкове)</label>
+              <input class="form__control" type="text" id="fb-name" aria-describedby="fb-name-error" name="name" required minlength="2" maxlength="60" autocomplete="name">
+            </p>
+            <p class="form__error" id="fb-name-error"></p>
+          </div>
+
+          <div class="form__field">
+            <p class="form__row">
+              <label class="form__label" for="fb-email">Електронна пошта (обов'язкове)</label>
+              <input class="form__control" type="email" id="fb-email" aria-describedby="fb-email-error" name="email" required maxlength="100" autocomplete="email">
+            </p>
+            <p class="form__error" id="fb-email-error"></p>
+          </div>
+
+          <div class="form__field">
+            <p class="form__row">
+              <label class="form__label" for="fb-phone">Телефон</label>
+              <input class="form__control" type="tel" id="fb-phone" name="phone" pattern="\+380[0-9]{9}" maxlength="13" autocomplete="tel"
+                     data-pattern-message="Номер у форматі +380 і 9 цифр без пробілів, наприклад +380501112233"
+                     aria-describedby="fb-phone-hint fb-phone-error">
+            </p>
+            <p class="form__hint" id="fb-phone-hint">Необов'язкове. Формат: +380 і 9 цифр без пробілів, наприклад +380501112233.</p>
+            <p class="form__error" id="fb-phone-error"></p>
+          </div>
+        </fieldset>
+
+        <fieldset class="form__group">
+          <legend class="form__legend">Запис на тренування</legend>
+
+          <div class="form__field">
+            <p class="form__row">
+              <label class="form__label" for="fb-training-at">Дата й час тренування (обов'язкове)</label>
+              <input class="form__control" type="datetime-local" id="fb-training-at" name="trainingAt" required
+                     min="2026-12-07T08:00" max="2027-06-30T20:00" step="1800"
+                     aria-describedby="fb-training-at-hint fb-training-at-error">
+            </p>
+            <p class="form__hint" id="fb-training-at-hint">З 07.12.2026 до 30.06.2027, лише в майбутньому. Зал працює з 08:00 до 21:00, початок кожні 30 хвилин (наприклад, 18:00 або 18:30).</p>
+            <p class="form__error" id="fb-training-at-error"></p>
+          </div>
+        </fieldset>
+
+        <fieldset class="form__group form__group--choices" id="fb-rating" data-required-message="Оберіть оцінку вправи від 1 до 5" aria-describedby="fb-rating-error">
+          <legend class="form__legend">Оцінка вправи (обов'язкове)</legend>
+          <p class="form__row form__row--check"><label class="form__choice"><input class="form__check" type="radio" id="fb-rating-1" name="rating" value="1" required> 1 — дуже погано</label></p>
+          <p class="form__row form__row--check"><label class="form__choice"><input class="form__check" type="radio" id="fb-rating-2" name="rating" value="2"> 2</label></p>
+          <p class="form__row form__row--check"><label class="form__choice"><input class="form__check" type="radio" id="fb-rating-3" name="rating" value="3"> 3</label></p>
+          <p class="form__row form__row--check"><label class="form__choice"><input class="form__check" type="radio" id="fb-rating-4" name="rating" value="4"> 4</label></p>
+          <p class="form__row form__row--check"><label class="form__choice"><input class="form__check" type="radio" id="fb-rating-5" name="rating" value="5"> 5 — чудово</label></p>
+          <p class="form__error" id="fb-rating-error"></p>
+        </fieldset>
+
+        <div class="form__field">
+          <p class="form__row">
+            <label class="form__label" for="fb-rpe">Відчуте навантаження (RPE)</label>
+            <input class="form__range" type="range" id="fb-rpe" name="rpe" min="1" max="10" step="1" value="7"
+                   aria-describedby="fb-rpe-hint">
+          </p>
+          <p class="form__hint" id="fb-rpe-hint">Від 1 (дуже легко) до 10 (максимальне зусилля). Повзунок завжди передає число.</p>
+        </div>
+
+        <div class="form__field">
+          <p class="form__row">
+            <label class="form__label" for="fb-comment">Коментар</label>
+            <textarea class="form__control" id="fb-comment" name="comment" rows="4" cols="60" minlength="10" maxlength="500"
+                      aria-describedby="fb-comment-hint fb-comment-error"></textarea>
+          </p>
+          <p class="form__hint" id="fb-comment-hint">Необов'язкове. Якщо пишете коментар, залиште від 10 до 500 символів.</p>
+          <p class="form__error" id="fb-comment-error"></p>
+        </div>
+
+        <div class="form__field form__field--check">
+          <p class="form__row form__row--check">
+            <input class="form__check" type="checkbox" id="fb-consent" aria-describedby="fb-consent-error" name="consent" value="yes" required
+                   data-required-message="Без згоди з правилами публікації ми не можемо показати ваш відгук на сторінці вправи">
+            <label class="form__choice" for="fb-consent">Погоджуюся з правилами публікації відгуку (обов'язкове)</label>
+          </p>
+          <p class="form__error" id="fb-consent-error"></p>
+        </div>
+
+        <p class="form__actions">
+          <button class="button button--primary" type="submit">Надіслати відгук</button>
+        </p>
+      </form>
+    </section>
+
+    <p class="back-link" id="back-bottom"><a href="index.html">&larr; Повернутися до повного каталогу вправ</a></p>
+  </main>
+
+  <footer id="contacts" class="site-footer">
+    <p class="site-footer__title"><strong>Контактна інформація:</strong></p>
+    <address class="site-footer__address">
+      Розробник: Бруяка Віталій Віталійович (група ІН-42)<br>
+      Електронна пошта: <a href="mailto:bruyaka2076@gmail.com">bruyaka2076@gmail.com</a><br>
+      GitHub: <a href="https://github.com/xaitex" target="_blank" rel="noopener noreferrer">github.com/xaitex</a><br>
+      Сумський державний університет, м. Суми, Україна
+    </address>
+    <nav class="site-footer__nav" aria-label="Службові посилання">
+      <ul class="site-footer__list">
+        <li><a class="site-footer__link" href="admin.html">Адміністрування</a></li>
+      </ul>
+    </nav>
+    <p class="site-footer__copy"><small>&copy; <time datetime="2026">2026</time> — Силовий Атлет. Навчальний проєкт.</small></p>
+  </footer>
+
+</body>
+</html>

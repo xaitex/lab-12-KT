@@ -1,0 +1,57 @@
+import { createCard } from './card.js';
+import { createHighlightedText } from './highlight.js';
+const NO_DATA_MESSAGE = 'У каталозі ще немає жодної вправи.';
+// Текст порожнього стану з умов відбору: «За запитом «жим» у категорії «Руки» вправ не знайдено.»
+// Запит користувача потрапляє в DOM лише через textContent
+export function describeEmptyResult(state, categoryLabel) {
+    const conditions = [];
+    const query = state.query.trim();
+    if (query !== '') {
+        conditions.push(`за запитом «${query}»`);
+    }
+    if (state.category !== 'all') {
+        conditions.push(`у категорії «${categoryLabel(state.category)}»`);
+    }
+    if (state.baseOnly) {
+        conditions.push('серед базових вправ');
+    }
+    if (conditions.length === 0) {
+        return 'Вправ не знайдено.';
+    }
+    const text = `${conditions.join(' ')} вправ не знайдено.`;
+    return text[0].toLocaleUpperCase('uk-UA') + text.slice(1);
+}
+// Порожній стан: окремий елемент списку без класу catalog__item, тож підсітка картки
+// на нього не поширюється, а правило grid-column: 1 / -1 з ЛР7 розтягує його на всю ширину.
+// resetFormId - id форми фільтрів: кнопка type="reset" з атрибутом form скидає її поза формою
+export function createEmptyState(message, resetFormId = null) {
+    const item = document.createElement('li');
+    item.className = 'catalog__empty';
+    const text = document.createElement('p');
+    text.textContent = message;
+    item.append(text);
+    if (resetFormId !== null) {
+        const button = document.createElement('button');
+        button.className = 'button button--secondary';
+        button.type = 'reset';
+        button.setAttribute('form', resetFormId);
+        button.textContent = 'Скинути фільтри';
+        item.append(button);
+    }
+    return item;
+}
+// Замінює вміст списку одним викликом і повертає кількість відрендерених карток.
+// Без параметрів options працює так само, як у ЛР8
+export function renderCatalog(list, items, template, { query = '', emptyMessage = NO_DATA_MESSAGE, resetFormId = null } = {}) {
+    if (items.length === 0) {
+        list.replaceChildren(createEmptyState(emptyMessage, resetFormId));
+        return 0;
+    }
+    list.replaceChildren(...items.map((item) => {
+        const card = createCard(item, template);
+        card.querySelector('.card__link').replaceChildren(...createHighlightedText(item.title, query));
+        return card;
+    }));
+    return items.length;
+}
+//# sourceMappingURL=catalog.js.map

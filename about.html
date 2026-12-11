@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Про проєкт – Силовий Атлет</title>
+  <meta name="description" content="Інформація про довідник силових вправ Силовий Атлет: інструкція користувача, відеоогляд техніки, часті запитання та контакти розробника.">
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body class="layout">
+
+  <header id="site-header" class="site-header">
+    <p class="site-header__brand"><strong>Силовий Атлет</strong> — проєкт студента групи ІН-42 Бруяки Віталія Віталійовича</p>
+    
+    <nav id="main-nav" class="site-nav" aria-label="Основна навігація">
+      <ul class="site-nav__list">
+        <li><a class="site-nav__link" href="index.html">Каталог вправ</a></li>
+        <li><a class="site-nav__link" href="about.html" aria-current="page">Про проєкт</a></li>
+      </ul>
+    </nav>
+    <form class="site-header__search search" action="index.html" method="get" role="search">
+      <label class="search__label" for="site-search">Пошук вправи</label>
+      <input class="search__input form__control" type="search" id="site-search" name="query" placeholder="Наприклад, присідання">
+      <button class="button button--primary" type="submit">Знайти</button>
+    </form>
+  </header>
+
+  <main id="main-content" class="page page--text">
+    <h1>Про проєкт «Силовий Атлет»</h1>
+    <p>
+      <strong>«Силовий Атлет»</strong> — це спеціалізований вебкаталог для спортсменів-паверліфтерів і відвідувачів тренажерного залу. Мета проєкту — надати структуровану базу вправ із перевіреною біомеханікою, чіткими орієнтирами тренувального обсягу та розрахунковими таблицями інтенсивності для безпечного розвитку силових показників.
+    </p>
+
+    <nav class="toc" aria-label="На цій сторінці">
+      <p class="toc__title"><strong>На цій сторінці:</strong></p>
+      <ul class="toc__list">
+        <li><a href="#how-to-use">Як користуватися каталогом</a></li>
+        <li><a href="#upcoming-features">Скоро в застосунку</a></li>
+        <li><a href="#video-guide">Відео з технікою виконання</a></li>
+        <li><a href="#faq">Часті запитання (FAQ)</a></li>
+        <li><a href="#contacts">Контакти автора</a></li>
+      </ul>
+    </nav>
+
+    <section id="how-to-use">
+      <h2>Як користуватися каталогом</h2>
+      <ol class="steps">
+        <li>Перейдіть на головну сторінку <a href="index.html">каталогу вправ</a> та оберіть цільову м'язову групу у блоці фільтрації або скористайтеся пошуком за назвою.</li>
+        <li>Ознайомтеся з короткими картками вправ, звертаючи увагу на рівень технічної складності та рекомендований обсяг підйомів.</li>
+        <li>Натисніть на назву потрібної вправи (наприклад, <a href="details.html">Присідання зі штангою</a>), щоб відкрити сторінку деталей із повним розбором біомеханіки.</li>
+        <li>Зіставте свій стаж тренувань із таблицею рівнів складності на сторінці деталей, щоб обрати оптимальну кількість підходів, повторень та відсоток від 1RM.</li>
+      </ol>
+    </section>
+
+    <section id="upcoming-features">
+      <h2>Скоро в застосунку (план розвитку в наступних роботах)</h2>
+      <ul class="feature-list">
+        <li>Адаптивне візуальне оформлення інтерфейсу за допомогою CSS Grid, Flexbox та кастомних CSS-змінних (Лабораторні роботи з теми CSS).</li>
+        <li>Динамічна клієнтська фільтрація карток за м'язовими групами та живе сортування за тренувальним обсягом без перезавантаження сторінки (JavaScript DOM).</li>
+        <li>Інтерактивний калькулятор одноповторного максимуму (1RM) за формулою Еплі та Бжицького у модальному вікні.</li>
+        <li>Завантаження повного переліку вправ та збереження власних тренувальних записів через асинхронні запити до REST API.</li>
+      </ul>
+    </section>
+
+    <section id="video-guide">
+      <h2>Відео з технікою виконання базових вправ</h2>
+      <p>Демонстраційний відеоролик із контролем біомеханіки та траєкторії руху у тренувальному процесі.</p>
+      
+      <figure class="media">
+        <video class="media__video"
+          controls
+          width="360"
+          height="640"
+          preload="metadata"
+          poster="media/technique-poster.jpg">
+          <source src="media/technique-720.webm" type="video/webm">
+          <source src="media/technique-720.mp4" type="video/mp4">
+          <track kind="captions" src="media/captions.uk.vtt" srclang="uk" label="Українська" default>
+          <p>
+            Ваш браузер не підтримує вбудоване відтворення HTML5-відео. Ви можете
+            <a href="media/technique-720.mp4">завантажити відеофайл у форматі MP4</a> на свій пристрій.
+          </p>
+        </video>
+        <figcaption>Згинання рук зі штангою на лаві Скотта: контроль траєкторії та повна амплітуда руху. Відео з українськими субтитрами WebVTT.</figcaption>
+      </figure>
+    </section>
+
+    <section id="faq" class="faq">
+      <h2>Часті запитання</h2>
+      
+      <details class="faq__item" name="faq-accordion" open>
+        <summary class="faq__question">Як обрати між класичною становою тягою та тягою сумо?</summary>
+        <p>Вибір залежить від антропометрії атлета: класична тяга краще підходить спортсменам із довгими руками та сильними розгиначами спини, тоді як стиль сумо зменшує амплітуду руху та активніше залучає квадрицепси і привідні м'язи стегна.</p>
+      </details>
+
+      <details class="faq__item" name="faq-accordion">
+        <summary class="faq__question">Що означає показник обсягу в картці вправи?</summary>
+        <p>Показник обсягу (розмічений елементом <code>&lt;data&gt;</code>) відображає сумарну кількість робочих повторень за одне тренування (КПШ — кількість піднятих штанг) без урахування розминкових підходів.</p>
+      </details>
+
+      <details class="faq__item" name="faq-accordion">
+        <summary class="faq__question">Чи потрібне спеціальне екіпірування для вправ із каталогу?</summary>
+        <p>Усі нормативи та технічні вказівки в каталозі розраховані на класичний (безекіпірувальний — Raw) дивізіон, де дозволено використовувати лише жорсткий атлетичний ремінь, неопренові наколінники та кистьові бинти.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer id="contacts" class="site-footer">
+    <p class="site-footer__title"><strong>Контактна інформація:</strong></p>
+    <address class="site-footer__address">
+      Розробник: Бруяка Віталій Віталійович (група ІН-42)<br>
+      Електронна пошта: <a href="mailto:bruyaka2076@gmail.com">bruyaka2076@gmail.com</a><br>
+      GitHub: <a href="https://github.com/xaitex" target="_blank" rel="noopener noreferrer">github.com/xaitex</a><br>
+      Сумський державний університет, м. Суми, Україна
+    </address>
+    <nav class="site-footer__nav" aria-label="Службові посилання">
+      <ul class="site-footer__list">
+        <li><a class="site-footer__link" href="admin.html">Адміністрування</a></li>
+      </ul>
+    </nav>
+    <p class="site-footer__copy"><small>&copy; <time datetime="2026">2026</time> — Силовий Атлет. Навчальний проєкт.</small></p>
+  </footer>
+
+</body>
+</html>

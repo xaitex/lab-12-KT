@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Адміністрування каталогу – Силовий Атлет</title>
+  <meta name="description" content="Навчальна імітація адміністративного інтерфейсу каталогу силових вправ: таблиця вправ і форма додавання нової вправи.">
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <link rel="stylesheet" href="css/main.css">
+  <script type="module" src="js/admin-page.js"></script>
+</head>
+<body class="layout">
+
+  <header id="site-header" class="site-header">
+    <p class="site-header__brand"><strong>Силовий Атлет</strong> — проєкт студента групи ІН-42 Бруяки Віталія Віталійовича</p>
+
+    <nav id="main-nav" class="site-nav" aria-label="Основна навігація">
+      <ul class="site-nav__list">
+        <li><a class="site-nav__link" href="index.html">Каталог вправ</a></li>
+        <li><a class="site-nav__link" href="about.html">Про проєкт</a></li>
+      </ul>
+    </nav>
+    <form class="site-header__search search" action="index.html" method="get" role="search">
+      <label class="search__label" for="site-search">Пошук вправи</label>
+      <input class="search__input form__control" type="search" id="site-search" name="query" placeholder="Наприклад, присідання">
+      <button class="button button--primary" type="submit">Знайти</button>
+    </form>
+  </header>
+
+  <main id="main-content" class="page">
+    <h1>Адміністрування каталогу вправ</h1>
+    <p>
+      Ця сторінка — <strong>навчальна імітація</strong> адміністративного інтерфейсу.
+      Будь-хто може відкрити її за прямою адресою, а перевірка полів у браузері не захищає дані:
+      контроль доступу та остаточна перевірка мають виконуватися на сервері.
+    </p>
+
+    <nav class="toc" aria-label="На цій сторінці">
+      <p class="toc__title"><strong>На цій сторінці:</strong></p>
+      <ul class="toc__list">
+        <li><a href="#exercises-table-title">Вправи в каталозі</a></li>
+        <li><a href="#add-form-title">Додати вправу</a></li>
+      </ul>
+    </nav>
+
+    <section aria-labelledby="exercises-table-title">
+      <h2 id="exercises-table-title">Вправи в каталозі</h2>
+      <p>Посилання «Редагувати» відкриває форму, заповнену даними вправи за параметром <code>id</code> в адресі.</p>
+
+      <div class="table-scroll" role="region" aria-label="Таблиця вправ каталогу" tabindex="0">
+        <table class="data-table">
+          <caption class="data-table__caption">Вправи каталогу «Силовий Атлет»</caption>
+          <thead>
+            <tr>
+              <th scope="col">Назва</th>
+              <th scope="col">Категорія</th>
+              <th scope="col" class="data-table__num">Обсяг, повторень</th>
+              <th scope="col">Тип вправи</th>
+              <th scope="col">Дії</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Присідання зі штангою на плечах (Low Bar Squat)</th>
+              <td>Ноги та сідниці</td>
+              <td class="data-table__num"><data value="25">25</data></td>
+              <td>Базова</td>
+              <td>
+                <div class="row-actions">
+                  <a href="admin-edit.html?id=1">Редагувати<span class="visually-hidden"> «Присідання зі штангою»</span></a>
+                  <a href="details.html?id=1">Переглянути<span class="visually-hidden"> «Присідання зі штангою»</span></a>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Жим штанги лежачи (Bench Press)</th>
+              <td>Грудні м'язи</td>
+              <td class="data-table__num"><data value="32">32</data></td>
+              <td>Базова</td>
+              <td>
+                <div class="row-actions">
+                  <a href="admin-edit.html?id=2">Редагувати<span class="visually-hidden"> «Жим штанги лежачи»</span></a>
+                  <a href="details.html?id=2">Переглянути<span class="visually-hidden"> «Жим штанги лежачи»</span></a>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Класична станова тяга (Conventional Deadlift)</th>
+              <td>М'язи спини</td>
+              <td class="data-table__num"><data value="15">15</data></td>
+              <td>Базова</td>
+              <td>
+                <div class="row-actions">
+                  <a href="admin-edit.html?id=3">Редагувати<span class="visually-hidden"> «Класична станова тяга»</span></a>
+                  <a href="details.html?id=3">Переглянути<span class="visually-hidden"> «Класична станова тяга»</span></a>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Армійський жим стоячи (Overhead Press)</th>
+              <td>Плечовий пояс</td>
+              <td class="data-table__num"><data value="40">40</data></td>
+              <td>Допоміжна</td>
+              <td>
+                <div class="row-actions">
+                  <a href="admin-edit.html?id=4">Редагувати<span class="visually-hidden"> «Армійський жим стоячи»</span></a>
+                  <a href="details.html?id=4">Переглянути<span class="visually-hidden"> «Армійський жим стоячи»</span></a>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Тяга штанги в нахилі (Pendlay Row)</th>
+              <td>М'язи спини</td>
+              <td class="data-table__num"><data value="36">36</data></td>
+              <td>Допоміжна</td>
+              <td>
+                <div class="row-actions">
+                  <a href="admin-edit.html?id=5">Редагувати<span class="visually-hidden"> «Тяга штанги в нахилі»</span></a>
+                  <a href="details.html?id=5">Переглянути<span class="visually-hidden"> «Тяга штанги в нахилі»</span></a>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Болгарські спліт-присідання (Bulgarian Split Squat)</th>
+              <td>Ноги та сідниці</td>
+              <td class="data-table__num"><data value="45">45</data></td>
+              <td>Допоміжна</td>
+              <td>
+                <div class="row-actions">
+                  <a href="admin-edit.html?id=6">Редагувати<span class="visually-hidden"> «Болгарські спліт-присідання»</span></a>
+                  <a href="details.html?id=6">Переглянути<span class="visually-hidden"> «Болгарські спліт-присідання»</span></a>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="add-form-title">
+      <h2 id="add-form-title">Додати вправу</h2>
+      <p>Поля, позначені словом «обов'язкове», потрібно заповнити. Форма надсилається методом GET, тому введені дані з'являться в адресному рядку.</p>
+
+      <div class="error-summary" id="exercise-form-errors" tabindex="-1" role="region" aria-labelledby="exercise-form-errors-title" hidden>
+        <h3 class="error-summary__title" id="exercise-form-errors-title">У формі є помилки</h3>
+        <ul class="error-summary__list"></ul>
+      </div>
+
+      <form class="form" id="exercise-form" action="admin.html" method="get">
+        <fieldset class="form__group">
+          <legend class="form__legend">Основні дані</legend>
+
+          <div class="form__field">
+            <p class="form__row">
+              <label class="form__label" for="add-title">Назва вправи (обов'язкове)</label>
+              <input class="form__control" type="text" id="add-title" name="title" required minlength="3" maxlength="80"
+                     aria-describedby="add-title-hint add-title-error">
+            </p>
+            <p class="form__hint" id="add-title-hint">Від 3 до 80 символів, наприклад «Румунська станова тяга».</p>
+            <p class="form__error" id="add-title-error"></p>
+          </div>
+
+          <div class="form__field">
+            <p class="form__row">
+              <label class="form__label" for="add-code">Код вправи (обов'язкове)</label>
+              <input class="form__control" type="text" id="add-code" name="code" required pattern="[A-Z]{2}-[0-9]{3}" maxlength="6"
+                     data-pattern-message="Дві великі латинські літери, дефіс і три цифри, наприклад SQ-001"
+                     aria-describedby="add-code-hint add-code-error">
+            </p>
+            <p class="form__hint" id="add-code-hint">Формат: дві великі латинські літери, дефіс і три цифри, наприклад SQ-001.</p>
+            <p class="form__error" id="add-code-error"></p>
+          </div>
+
+          <div class="form__field">
+            <p class="form__row">
+              <label class="form__label" for="add-category">Група м'язів (обов'язкове)</label>
+              <select class="form__control" id="add-category" aria-describedby="add-category-error" name="category" required>
+                <option value="">Оберіть групу м'язів</option>
+                <option value="legs">Ноги та сідниці</option>
+                <option value="chest">Грудні м'язи</option>
+                <option value="back">М'язи спини</option>
+                <option value="shoulders">Плечовий пояс</option>
+                <option value="core">Кор та стабілізатори</option>
+                <option value="arms">Руки (біцепс і трицепс)</option>
+              </select>
+            </p>
+            <p class="form__error" id="add-category-error"></p>
+          </div>
+
+          <fieldset class="form__group form__group--choices" id="add-difficulty" data-required-message="Оберіть рівень складності" aria-describedby="add-difficulty-error">
+            <legend class="form__legend">Рівень складності (обов'язкове)</legend>
+            <p class="form__row form__row--check"><label class="form__choice"><input class="form__check" type="radio" id="add-difficulty-beginner" name="difficulty" value="beginner" required> Початковий</label></p>
+            <p class="form__row form__row--check"><label class="form__choice"><input class="form__check" type="radio" id="add-difficulty-intermediate" name="difficulty" value="intermediate"> Середній</label></p>
+            <p class="form__row form__row--check"><label class="form__choice"><input class="form__check" type="radio" id="add-difficulty-advanced" name="difficulty" value="advanced"> Високий</label></p>
+            <p class="form__error" id="add-difficulty-error"></p>
+          </fieldset>
+
+          <div class="form__field">
+            <p class="form__row">
+              <label class="form__label" for="add-sets">Кількість підходів (обов'язкове)</label>
+              <input class="form__control" type="number" id="add-sets" name="sets" required min="1" max="10" step="1" inputmode="numeric"
+                     aria-describedby="add-sets-hint add-sets-error">
+            </p>
+            <p class="form__hint" id="add-sets-hint">Ціле число від 1 до 10, наприклад 5 для схеми 5 × 5.</p>
+            <p class="form__error" id="add-sets-error"></p>
+          </div>
+
+          <div class="form__field">
+            <p class="form__row">
+              <label class="form__label" for="add-reps">Обсяг повторень за тренування (обов'язкове)</label>
+              <input class="form__control" type="number" id="add-reps" name="reps" required min="1" max="100" step="1" inputmode="numeric"
+                     aria-describedby="add-reps-hint add-reps-error">
+            </p>
+            <p class="form__hint" id="add-reps-hint">Ціле число від 1 до 100: підходи × повторення, наприклад 5 × 5 = 25. Має ділитися на кількість підходів.</p>
+            <p class="form__error" id="add-reps-error"></p>
+          </div>
+
+          <div class="form__field">
+            <p class="form__row">
+              <label class="form__label" for="add-date">Дата затвердження в програмі (обов'язкове)</label>
+              <input class="form__control" type="date" id="add-date" name="addedAt" required min="2024-01-01" max="2027-12-31"
+                     aria-describedby="add-date-hint add-date-error">
+            </p>
+            <p class="form__hint" id="add-date-hint">Дата від 01.01.2024 до 31.12.2027.</p>
+            <p class="form__error" id="add-date-error"></p>
+          </div>
+        </fieldset>
+
+        <fieldset class="form__group">
+          <legend class="form__legend">Опис і тип вправи</legend>
+
+          <div class="form__field">
+            <p class="form__row">
+              <label class="form__label" for="add-image">Зображення</label>
+              <input class="form__control" type="file" id="add-image" name="image" accept="image/avif,image/webp,image/jpeg,image/png"
+                     aria-describedby="add-image-hint add-image-error">
+            </p>
+            <p class="form__hint" id="add-image-hint">Файл AVIF, WebP, JPEG або PNG. Необов'язкове поле.</p>
+            <p class="form__error" id="add-image-error"></p>
+          </div>
+
+          <div class="form__field">
+            <p class="form__row">
+              <label class="form__label" for="add-description">Опис техніки</label>
+              <textarea class="form__control" id="add-description" name="description" rows="5" cols="60" minlength="20" maxlength="1000"
+                        aria-describedby="add-description-hint add-description-error"></textarea>
+            </p>
+            <p class="form__hint" id="add-description-hint">Необов'язкове. Якщо заповнюєте, від 20 до 1000 символів. Для рівня «Високий» обов'язкове і довше за 50 символів.</p>
+            <p class="form__error" id="add-description-error"></p>
+          </div>
+
+          <p class="form__row form__row--check">
+            <input class="form__check" type="checkbox" id="add-is-base" name="isBase" value="true">
+            <label class="form__choice" for="add-is-base">Базова змагальна вправа</label>
+          </p>
+        </fieldset>
+
+        <p class="form__actions">
+          <button class="button button--primary" type="submit">Додати</button>
+          <button class="button button--secondary" type="reset">Очистити</button>
+        </p>
+      </form>
+    </section>
+
+    <section class="preview" id="preview" aria-labelledby="preview-title" hidden>
+      <h2 id="preview-title" tabindex="-1">Попередній перегляд вправи</h2>
+      <p>Так вправа виглядатиме в каталозі. Без сервера її ніде не збережено, а масив даних каталогу не змінено.</p>
+      <ul class="catalog__list preview__card"></ul>
+      <h3>Об'єкт моделі у форматі JSON</h3>
+      <pre class="preview__json"></pre>
+
+      <template id="card-template">
+        <li class="catalog__item">
+          <article class="card">
+            <h3 class="card__title"><a class="card__link" href="details.html"></a></h3>
+            <img class="card__image" src="" alt="" sizes="(max-width: 600px) 100vw, 400px" loading="lazy" width="400" height="300">
+            <div class="card__badges">
+              <p class="card__category"><strong class="visually-hidden">Категорія (група м'язів):</strong> <span class="card__value"></span></p>
+              <p class="card__type"><strong class="visually-hidden">Тип вправи:</strong> <data value=""></data></p>
+              <p class="card__status"></p>
+            </div>
+            <div class="card__more">
+              <p class="card__desc" hidden><strong>Опис техніки:</strong> <span class="card__value"></span></p>
+            </div>
+            <p class="card__date"><strong>Дата затвердження:</strong> <time datetime=""></time></p>
+            <div class="card__footer">
+              <p class="card__reps"><strong>Рекомендований обсяг:</strong> <data value=""></data></p>
+              <p class="card__level"><strong>Рівень складності:</strong> <span class="card__value"></span></p>
+              <div class="card__actions">
+                <a class="card__details" href="details.html">Детальніше<span class="visually-hidden"> про вправу «<span class="card__sr-title"></span>»</span></a>
+                <button class="card__action" type="button" data-action="favorite" aria-pressed="false">У вибране<span class="visually-hidden">: <span class="card__sr-title"></span></span></button>
+                <button class="card__action" type="button" data-action="toggle-description" aria-expanded="false" aria-controls=""><span class="card__action-label">Показати опис</span><span class="visually-hidden">: <span class="card__sr-title"></span></span></button>
+              </div>
+            </div>
+          </article>
+        </li>
+      </template>
+    </section>
+  </main>
+
+  <footer id="contacts" class="site-footer">
+    <p class="site-footer__title"><strong>Контактна інформація:</strong></p>
+    <address class="site-footer__address">
+      Розробник: Бруяка Віталій Віталійович (група ІН-42)<br>
+      Електронна пошта: <a href="mailto:bruyaka2076@gmail.com">bruyaka2076@gmail.com</a><br>
+      GitHub: <a href="https://github.com/xaitex" target="_blank" rel="noopener noreferrer">github.com/xaitex</a><br>
+      Сумський державний університет, м. Суми, Україна
+    </address>
+    <nav class="site-footer__nav" aria-label="Службові посилання">
+      <ul class="site-footer__list">
+        <li><a class="site-footer__link" href="admin.html" aria-current="page">Адміністрування</a></li>
+      </ul>
+    </nav>
+    <p class="site-footer__copy"><small>&copy; <time datetime="2026">2026</time> — Силовий Атлет. Навчальний проєкт.</small></p>
+  </footer>
+
+</body>
+</html>

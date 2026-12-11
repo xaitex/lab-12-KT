@@ -1,0 +1,1 @@
+{"version":3,"file":"exercise.js","sourceRoot":"","sources":["../../src/types/exercise.ts"],"names":[],"mappings":"AAAA,mEAAmE;AACnE,kGAAkG;AAElG,6FAA6F;AAC7F,oFAAoF;AACpF,MAAM,CAAC,MAAM,aAAa,GAAG,CAAC,MAAM,EAAE,OAAO,EAAE,MAAM,EAAE,WAAW,EAAE,MAAM,EAAE,MAAM,CAAU,CAAC;AAG7F,oFAAoF;AACpF,MAAM,CAAC,MAAM,MAAM,GAAG,CAAC,UAAU,EAAE,cAAc,EAAE,UAAU,CAAU,CAAC"}

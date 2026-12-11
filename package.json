@@ -1,0 +1,16 @@
+{
+  "name": "strength-athlete-catalog",
+  "version": "1.0.0",
+  "description": "Каталог силових вправ «Силовий Атлет» (КТ, ЛР11)",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc --watch",
+    "typecheck": "tsc --noEmit",
+    "checks": "tsc && node js/checks.js"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}
