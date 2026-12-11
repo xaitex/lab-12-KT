@@ -14,13 +14,13 @@ import { debounce } from './debounce.js';
 
 const SEARCH_DELAY_MS = 250;
 
-const list = requireElement('#catalog-list');
-const template = requireElement('#card-template');
-const counter = requireElement('#favorites-counter');
-const statsPanel = requireElement('#stats-section');
-const form = requireElement('#catalog-filter-form');
-const status = requireElement('#catalog-status');
-const searchInput = requireElement('#search-input', form);
+const list = requireElement('#catalog-list', HTMLUListElement);
+const template = requireElement('#card-template', HTMLTemplateElement);
+const counter = requireElement('#favorites-counter', HTMLParagraphElement);
+const statsPanel = requireElement('#stats-section', HTMLElement);
+const form = requireElement('#catalog-filter-form', HTMLFormElement);
+const status = requireElement('#catalog-status', HTMLParagraphElement);
+const searchInput = requireElement('#search-input', HTMLInputElement, form);
 
 // Початковий стан відновлюється з адреси, тож відфільтрований каталог можна відкрити за посиланням
 let state = parseFilterParams(new URLSearchParams(window.location.search), {

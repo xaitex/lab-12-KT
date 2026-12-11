@@ -10,16 +10,16 @@ import { createFormValidation } from './form-validation.js';
 import { fillForm, formDataToItem } from './form-data.js';
 import { renderPreview } from './preview.js';
 
-const form = requireElement('#exercise-edit-form');
-const summary = requireElement('#exercise-edit-form-errors');
-const heading = requireElement('#edit-heading');
-const crumb = requireElement('#edit-crumb');
-const intro = requireElement('#edit-intro');
-const notFound = requireElement('#edit-not-found');
-const notFoundText = requireElement('#edit-not-found-text');
-const backLink = requireElement('#edit-back');
-const preview = requireElement('#preview');
-const template = requireElement('#card-template');
+const form = requireElement('#exercise-edit-form', HTMLFormElement);
+const summary = requireElement('#exercise-edit-form-errors', HTMLDivElement);
+const heading = requireElement('#edit-heading', HTMLHeadingElement);
+const crumb = requireElement('#edit-crumb', HTMLLIElement);
+const intro = requireElement('#edit-intro', HTMLParagraphElement);
+const notFound = requireElement('#edit-not-found', HTMLDivElement);
+const notFoundText = requireElement('#edit-not-found-text', HTMLParagraphElement);
+const backLink = requireElement('#edit-back', HTMLParagraphElement);
+const preview = requireElement('#preview', HTMLElement);
+const template = requireElement('#card-template', HTMLTemplateElement);
 
 // Значення з адреси перевіряє lookupItem: лише рядок із цифр
 const rawId = new URLSearchParams(window.location.search).get('id');

@@ -8,10 +8,10 @@ import { createFormValidation } from './form-validation.js';
 import { formDataToItem } from './form-data.js';
 import { renderPreview } from './preview.js';
 
-const form = requireElement('#exercise-form');
-const summary = requireElement('#exercise-form-errors');
-const preview = requireElement('#preview');
-const template = requireElement('#card-template');
+const form = requireElement('#exercise-form', HTMLFormElement);
+const summary = requireElement('#exercise-form-errors', HTMLDivElement);
+const preview = requireElement('#preview', HTMLElement);
+const template = requireElement('#card-template', HTMLTemplateElement);
 
 // Ідентифікатор нової вправи - наступний після найбільшого; у ЛР15 його призначатиме сервер
 const nextId = Math.max(...exercises.map((item) => item.id)) + 1;

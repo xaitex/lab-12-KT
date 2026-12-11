@@ -4,9 +4,9 @@ import { requireElement } from './dom.js';
 import { formatDateTime, toLocalIsoDateTime } from './format.js';
 import { FEEDBACK_RULES, normalizeText } from './validators.js';
 import { createFormValidation } from './form-validation.js';
-const form = requireElement('#feedback-form');
-const summary = requireElement('#feedback-form-errors');
-const status = requireElement('#feedback-status');
+const form = requireElement('#feedback-form', HTMLFormElement);
+const summary = requireElement('#feedback-form-errors', HTMLDivElement);
+const status = requireElement('#feedback-status', HTMLParagraphElement);
 // Поточний час передається в правила через контекст
 const getContext = () => ({ now: toLocalIsoDateTime(new Date()) });
 const validation = createFormValidation({ form, rules: FEEDBACK_RULES, getContext, summary });
